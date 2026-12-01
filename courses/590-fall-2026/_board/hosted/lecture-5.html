@@ -1,111 +1,924 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>590 Lecture 5</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400..700;1,400..700&display=swap"></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>590 Lecture 5</title>
+<meta name="description" content="EPOL 590 Lecture 5 slides: reflexivity, positionality and AI in scholarship.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark}
-html,body{margin:0;height:100%;background:#0E0F14;overflow:hidden;font-family:'Space Grotesk',Arial,sans-serif}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:#15161D}
-#stage section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .5s ease,transform .5s ease}
-#stage section.on{visibility:visible;opacity:1;transform:none}
-#stage section[data-transition=push]{transform:translateX(60px)}
-#stage section.on[data-transition=push]{transform:none}
-#stage section > :not([style*="position:absolute"]){position:relative}
-#stage p,#stage h1,#stage h2,#stage h3{margin:0}
-#stage ul{margin:0;padding-left:1.1em} #stage li{margin:.15em 0}
-#stage table{border-collapse:collapse;width:100%} #stage th,#stage td{padding:14px 18px;text-align:left;border-bottom:1px solid rgba(21,22,29,.18)}
-#stage a{color:inherit}
-#stage img{display:block}
-#stage .x-icon{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#stage iframe.x-embed{border:0;background:#15161D}
-[data-build-in]{transition:opacity .45s ease,transform .45s ease}
-[data-build-in].hold{opacity:0}
-[data-build-in].hold.rise{transform:translateY(28px)}
-[data-build-in].hold.pop{transform:scale(.92)}
-#bar{position:fixed;left:0;bottom:0;height:3px;background:#FF7A50;transition:width .3s}
-#nav{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:14px;display:flex;gap:8px;align-items:center;color:#C9C4B8;font-size:13px;opacity:.85;transition:opacity .4s}
-#nav.idle{opacity:0}
-#nav button{font:600 13px/1 'Space Grotesk',Arial,sans-serif;color:#F3EEE4;background:#1C1D27;border:2px solid #3A3C4E;border-radius:999px;padding:8px 12px;cursor:pointer}
-#nav button:hover{border-color:#FF7A50}
-#help{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:14px;color:#9C978C;font-size:12px;opacity:.85;transition:opacity .4s}
-#help.idle{opacity:0}
+:root{
+  --paper:#f6f1e7; --paper-2:#efe7d8; --deep:#e6dccb; --ink:#1f1b17; --soft:#4a423b; --muted:#857a6e; --rule:#d8ccb8;
+  --red:#8e1f1a; --red-2:#b5382d; --navy:#1f3a5f; --gold:#b98a2e; --sage:#5b7262;
+  --display:'Fraunces', Georgia, serif; --serif:'Source Serif 4', Georgia, serif; --ui:'Inter', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a2521;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{font-family:var(--serif)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--navy);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--red)}
+
+/* ---------- stage: a fixed 1600x900 canvas, scaled to the window ---------- */
+#viewport{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#3a332d 0%,#1d1a17 70%)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;transform:translate(-50%,-50%);background:var(--paper);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.55;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(26px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1),visibility 0s linear .55s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.slide.back{transform:translateX(-26px)}
+
+/* ---------- content slides ---------- */
+.frame{position:absolute;inset:0;padding:70px 96px 92px;display:flex;flex-direction:column}
+.slide-head{display:flex;align-items:flex-start;gap:24px;margin-bottom:26px}
+.slide-head h2,.slide-head h3{font-family:var(--display);font-weight:650;font-size:52px;line-height:1.06;letter-spacing:-.01em;margin:0;flex:1;font-variation-settings:"opsz" 96;color:var(--ink)}
+.slide-head h3 em,.slide-head h2 em{color:var(--red);font-style:italic}
+.slide-head::after{content:"";position:absolute;left:96px;top:58px;width:64px;height:4px;background:var(--red);border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform .7s .15s cubic-bezier(.2,.7,.2,1)}
+.on .slide-head::after{transform:scaleX(1)}
+.body{--fs:1;flex:1;min-height:0;font-size:calc(33px * var(--fs));line-height:1.38;color:var(--soft);overflow:hidden}
+.body > *:first-child{margin-top:0}
+.body p{margin:.2em 0 .55em}
+.body ul,.body ol{margin:0 0 .5em;padding-left:1.15em}
+.body li{margin:.26em 0;padding-left:.2em}
+.body li::marker{color:var(--red)}
+.body ul ul,.body ol ul{margin:.2em 0 .25em;font-size:.86em;color:var(--muted)}
+.body ul ul li::marker{color:var(--gold)}
+.body ul ul ul{font-size:.94em}
+.body strong{color:var(--ink);font-weight:650;background:linear-gradient(transparent 62%,rgba(185,56,45,.17) 62%)}
+.body em{color:var(--ink)}
+.body code{font-family:ui-monospace,Menlo,monospace;font-size:.85em}
+.body table{border-collapse:collapse;width:100%}
+.body th,.body td{border-bottom:1px solid var(--rule);padding:.4em .6em;text-align:left;vertical-align:top}
+.body img{max-width:100%;max-height:100%;display:block;border-radius:10px;cursor:zoom-in}
+
+/* staggered entrance for list items */
+.on .body > ul > li,.on .body > ol:not(.timeline) > li,.on .trio-card,.on .rep-card{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.body > ul > li:nth-child(1){animation-delay:.08s}.body > ul > li:nth-child(2){animation-delay:.14s}.body > ul > li:nth-child(3){animation-delay:.2s}
+.body > ul > li:nth-child(4){animation-delay:.26s}.body > ul > li:nth-child(5){animation-delay:.32s}.body > ul > li:nth-child(6){animation-delay:.38s}
+.body > ul > li:nth-child(7){animation-delay:.44s}.body > ul > li:nth-child(n+8){animation-delay:.5s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* image beside text */
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;height:100%;align-items:center}
+.split-text{min-width:0}
+.split-viz{height:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+.img-split .split-viz p{margin:0;height:100%;display:flex;align-items:center;justify-content:center}
+.img-split .split-viz img{box-shadow:0 18px 40px rgba(60,40,20,.25);max-height:640px}
+.img-full{height:100%;display:flex;align-items:center;justify-content:center}.img-full p{margin:0;height:100%;display:flex;align-items:center;justify-content:center}.img-full img{max-height:680px;width:auto;box-shadow:0 18px 44px rgba(60,40,20,.22)}
+
+/* ---------- cover ---------- */
+.cover{background:radial-gradient(90% 80% at 75% 40%,#fbf7ef 0%,var(--paper) 55%,var(--paper-2) 100%)}
+.cover-inner{position:absolute;left:120px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:860px}
+.cover h1{font-family:var(--display);font-size:150px;max-width:900px;line-height:.92;font-weight:720;letter-spacing:-.025em;margin:0 0 48px;font-variation-settings:"opsz" 144}
+.cover h1.long{font-size:92px;line-height:.98}.cover-links p{margin:0;font-family:var(--ui);font-size:0;display:flex;gap:16px;flex-wrap:wrap}
+.cover-links a{font-size:21px;font-weight:500;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:12px 22px;transition:background .2s,color .2s}
+.cover-links a:hover{background:var(--ink);color:var(--paper)}
+.cover-mirror{position:absolute;right:120px;top:50%;width:420px;height:560px;transform:translateY(-50%)}
+.cover-mirror span{position:absolute;inset:0;border:2px solid var(--red);border-radius:210px 210px 14px 14px;opacity:.85}
+.cover-mirror span:nth-child(2){inset:34px;border-color:var(--gold);opacity:.7;animation:breathe 7s ease-in-out infinite}
+.cover-mirror span:nth-child(3){inset:68px;border-color:var(--navy);opacity:.55;animation:breathe 7s ease-in-out -3.5s infinite}
+.on .cover-mirror{animation:drift 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes breathe{50%{transform:scale(.965)}}
+@keyframes drift{from{opacity:0;transform:translateY(-46%) scale(.96)}to{opacity:1;transform:translateY(-50%)}}
+
+/* ---------- dividers and break ---------- */
+.divider,.break{background:var(--ink);color:var(--paper)}
+.div-inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px}
+.divider h2,.break h2{font-family:var(--display);font-weight:600;font-size:84px;line-height:1.04;margin:0;max-width:1150px;letter-spacing:-.015em}
+.divider h2::before,.break h2::before{content:"";display:block;width:90px;height:5px;background:var(--red-2);margin-bottom:40px;border-radius:3px}
+.break h2{font-size:150px}
+.break-clock{margin-top:56px}
+.clock-btn{font-family:var(--display);font-size:110px;font-weight:400;font-variant-numeric:tabular-nums;background:none;border:2px solid rgba(246,241,231,.3);color:var(--paper);border-radius:24px;padding:10px 46px;transition:border-color .2s}
+.clock-btn:hover{border-color:var(--red-2)}
+.clock-btn.running{border-color:var(--red-2)}
+.clock-btn.done{color:var(--red-2);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---------- activity slides ---------- */
+.activity .frame{background:linear-gradient(90deg,var(--red) 0 10px,transparent 10px)}
+.activity .slide-head h2,.activity .slide-head h3{color:var(--red)}
+.act-tools{display:flex;gap:12px;margin-top:6px}
+.act-tools a,.act-tools button{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--rule);background:#fffaf1;color:var(--ink);transition:all .2s}
+.act-tools a:hover,.act-tools button:hover{background:var(--red);border-color:var(--red);color:#fff}
+.act-tools svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- hermeneutics of suspicion trio ---------- */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:.5em 0 .7em}
+.trio-card{background:#fffaf1;border:1px solid var(--rule);border-top:5px solid var(--red);border-radius:12px;padding:20px 22px;font-size:.84em;line-height:1.38}
+.trio-card:nth-child(2){border-top-color:var(--gold);animation-delay:.15s}.trio-card:nth-child(3){border-top-color:var(--navy);animation-delay:.3s}
+
+/* ---------- timeline of key figures ---------- */
+.body .timeline{list-style:none;padding:0 0 120px;margin:6px 0 0;position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:16px 18px;height:100%}
+.timeline::after{content:"";position:absolute;left:0;right:0;bottom:56px;height:2px;background:var(--ink)}
+.tl-card em{display:block;color:var(--ink);margin-top:4px}.tl-item{font-size:21px;line-height:1.3;color:var(--soft)}
+.tl-card{background:#fffaf1;border:1px solid var(--rule);border-radius:10px;padding:14px 16px;height:100%;display:block;transition:transform .2s,box-shadow .2s,border-color .2s;cursor:default}
+.tl-item.hot .tl-card{border-color:var(--red);box-shadow:0 10px 24px rgba(142,31,26,.18);transform:translateY(-3px)}
+.tl-dot{position:absolute;bottom:49px;left:calc(var(--x) * 100%);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);border:3px solid var(--red);transition:transform .2s,background .2s;z-index:2}
+.tl-item.hot .tl-dot{background:var(--red);transform:scale(1.5)}
+.on .tl-dot{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.on .tl-card{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.tl-item::after{content:attr(data-year);position:absolute;bottom:10px;left:calc(var(--x) * 100%);transform:translateX(-50%);font-family:var(--ui);font-size:20px;color:var(--red);font-weight:600;opacity:0;transition:opacity .2s}
+.tl-item.hot::after{opacity:1}
+.timeline::before{content:"1905";position:absolute;left:0;bottom:12px;font:500 14px var(--ui);color:var(--muted)}
+.timeline[data-end]::before{content:""}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* ---------- repertoire of patterns ---------- */
+.rep{display:flex;flex-direction:column;height:100%}
+.rep-grid{counter-reset:rep;list-style:none;padding:0;margin:0 0 .4em;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;flex:1;align-content:start}
+.rep-card{display:flex;gap:16px;align-items:baseline;background:#fffaf1;border:1px solid var(--rule);border-radius:12px;padding:13px 18px;font-size:.74em;line-height:1.33}
+.rep-card{counter-increment:rep}.rep-n::before{content:counter(rep,decimal-leading-zero)}.rep-n{font-family:var(--ui);font-size:15px;font-weight:600;color:var(--red);letter-spacing:.06em}
+.rep-last{font-family:var(--display);font-size:.95em;color:var(--ink);margin:.4em 0 0}
+.rep-swap{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.rep-swap input{font:500 20px var(--ui);padding:10px 16px;border:1.5px solid var(--rule);border-radius:999px;background:#fffaf1;width:360px;color:var(--ink)}
+.rep-swap input:focus{outline:none;border-color:var(--red)}
+.rep-swap svg{width:22px;height:22px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round}
+mark.swap{background:rgba(185,56,45,.14);color:var(--red);border-radius:4px;padding:0 3px}
+
+/* ---------- social space & academic field ---------- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:30px;height:100%;align-items:center}
+.pair-fig{margin:0;display:flex;flex-direction:column;gap:14px}
+.pair-fig img{border-radius:12px;box-shadow:0 14px 34px rgba(60,40,20,.2);transition:transform .3s}
+.pair-fig img:hover{transform:scale(1.02)}
+.pair-fig figcaption{font-family:var(--display);font-size:30px;color:var(--ink);font-weight:600;text-align:center}
+.pair-fig a{display:block}
+
+/* ---------- 3D field ---------- */
+.field3d{position:relative;width:100%;height:100%;max-height:640px;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fffaf1,var(--paper-2));border:1px solid var(--rule);overflow:hidden;cursor:grab}
+.field3d:active{cursor:grabbing}
+.field3d canvas{width:100%;height:100%;display:block}
+.f3-sliders{position:absolute;left:18px;right:18px;bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.f3-sliders label{display:flex;align-items:center;gap:8px}
+.f3-sliders i{width:12px;height:12px;border-radius:50%;flex:none}
+.f3-sliders input{width:100%;accent-color:var(--red)}
+
+/* ---------- reversal diagram ---------- */
+.reverse{width:88%;max-height:600px}
+.rv-rings circle{fill:none;stroke:var(--rule);stroke-width:2}
+.rv-rings circle:nth-child(1){stroke:var(--navy);opacity:.35}
+.rv-gap{fill:var(--red)}
+.on .rv-gap{animation:gapPulse 2.4s ease-in-out infinite}
+.rv-arrow{fill:none;stroke:var(--red);stroke-width:3;stroke-dasharray:6 8;stroke-linecap:round;opacity:0}
+.on .rv-arrow{animation:flow 1.6s .4s ease forwards,dash 3s linear infinite}
+.on .rv-arrow.d2{animation-delay:.7s,0s}.on .rv-arrow.d3{animation-delay:1s,0s}
+@keyframes flow{to{opacity:.9}}
+@keyframes dash{to{stroke-dashoffset:-56}}
+@keyframes gapPulse{50%{r:22}}
+
+.chip{display:inline-block;font-style:italic;color:var(--red);background:rgba(142,31,26,.07);border:1px solid rgba(142,31,26,.22);border-radius:999px;padding:0 .4em;margin:.05em 0;transition:background .2s}
+.chip:hover{background:rgba(142,31,26,.16)}
+
+/* ---------- chrome ---------- */
+#chrome{position:fixed;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:16px;padding:0 22px;font:500 14px var(--ui);color:#d9cfbf;z-index:20;transition:opacity .4s;background:linear-gradient(transparent,rgba(0,0,0,.35))}
+body.idle #chrome{opacity:0}
+#progress{flex:1;height:3px;background:rgba(255,255,255,.14);border-radius:2px;position:relative;cursor:pointer}
+#progress i{position:absolute;left:0;top:0;bottom:0;background:var(--red-2);border-radius:2px;transition:width .4s}
+#chrome button{background:none;border:0;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#e9e1d2}
+#chrome button:hover{background:rgba(255,255,255,.1)}
+#chrome svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#count{font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+#brand{font-family:var(--display);font-size:16px;letter-spacing:.04em;color:#cbbfa9}
+
+/* overview */
+#overview{position:fixed;inset:0;z-index:30;background:rgba(24,21,18,.96);overflow:auto;padding:36px 40px 60px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#overview.open{opacity:1;visibility:visible;transition:opacity .3s}
+#ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:22px}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;cursor:pointer;outline:2px solid transparent;transition:outline-color .2s,transform .2s;background:var(--paper)}
+.thumb:hover{transform:translateY(-3px);outline-color:var(--red-2)}
+.thumb.cur{outline-color:#fff}
+.thumb .mini{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;pointer-events:none}
+.thumb .mini .slide{opacity:1;visibility:visible;transform:none;transition:none}
+.thumb .mini *{animation:none!important}
+.thumb b{position:absolute;left:8px;bottom:6px;font:600 13px var(--ui);color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:5px}
+
+/* timer pill */
+#timer{position:fixed;top:18px;right:18px;z-index:25;display:none;align-items:center;gap:4px;background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 8px 6px 18px;font:600 26px var(--ui);font-variant-numeric:tabular-nums;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#timer.show{display:flex}
+#timer.done{background:var(--red-2);animation:pulse 1s infinite}
+#timer button{background:rgba(255,255,255,.1);border:0;color:inherit;width:34px;height:34px;border-radius:50%;font:600 18px var(--ui)}
+#timer button:hover{background:rgba(255,255,255,.22)}
+#t-read{min-width:84px}
+
+/* lightbox, help, blank */
+#lightbox{position:fixed;inset:0;z-index:40;background:rgba(20,17,14,.92);display:none;place-items:center;cursor:zoom-out;padding:3vh 3vw}
+#lightbox.open{display:grid}
+#lightbox img{max-width:100%;max-height:94vh;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#help{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:rgba(20,17,14,.8)}
+#help.open{display:grid}
+#help div{background:var(--paper);border-radius:16px;padding:34px 42px;font:15px/1.9 var(--ui);color:var(--ink);min-width:420px}
+#help kbd{font:600 13px ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;padding:1px 7px;margin-right:10px}
+#blank{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#blank.on{display:block}
+
+@media print{
+  html,body{background:none;overflow:visible;height:auto}
+  #viewport{position:static;display:block;background:none}
+  #stage{position:static;transform:none!important;box-shadow:none;width:auto;height:auto;overflow:visible;background:none}
+  #stage::before{display:none}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;width:1600px;height:900px;page-break-after:always;break-after:page;background:var(--paper)}
+  .slide *{animation:none!important}
+  #chrome,#overview,#timer,#lightbox,#help,.act-tools,.rep-swap,.f3-sliders{display:none!important}
+  @page{size:1600px 900px;margin:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<div id="stage"><section id="590-lecture-5" data-transition="fade" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:128px 140px;display:flex;flex-direction:column;justify-content:center;gap:32px"><div style="width:220px;height:10px;background:linear-gradient(90deg, #FF7A50, #F2C14E 50%, #8EA6F0);border-radius:5px"></div><h1 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:150px;font-weight:700;line-height:1.05;color:#F3EEE4">590 Lecture 5</h1></section>
-<section id="what-we-ve-covered" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">What We've Covered</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Week 1: Research Topic &amp; Question</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Week 2: Method &amp; Recipe for the Literature Review</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Week 3: Applying AI to Close &amp; Distant Reading</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Week 4: Difficult Texts, Audiences and Scholarly Voice</p></div></div></div></section>
-<section id="today-from-databases-and-maps-to-scaffol" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Today: From Databases and Maps to Scaffold and Gaps...</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Hour 1: Structure</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Hour 2: Signposting</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Hour 3: Knowing your Community - Toward a Sociology of Knowledge (but we'll see)</p></div></div></div></section>
-<section id="hour-1-cyber-social-work" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:42px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:88px;font-weight:700;line-height:1.1;color:#F3EEE4">Hour 1: Cyber-social work</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><p style="font-size:50px;line-height:1.4;color:#D8D2C6">At this point we should have some sense of:</p><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Research topic / question (week 1)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Reproducible recipe (week 2)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Literature (week 3)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Database (small, annotated)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Conceptual map</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">(Perhaps) an emerging sense of how to <b><span style="color:#FF7A50">structure</span></b> the review to demonstrate a <b><span style="color:#FF7A50">gap</span></b></p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">(Perhaps) a sense of our scholarly audience / community</p></div></div></div></section>
-<section id="hour-1-cyber-social-work-2" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:50px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:103px;font-weight:700;line-height:1.1;color:#F3EEE4">Hour 1: Cyber-social work</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><p style="font-size:59px;line-height:1.4;color:#D8D2C6">What we want next</p><div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">Convert our <b><span style="color:#FF7A50">database and map</span></b> into a mock <b><span style="color:#FF7A50">scaffold and gap</span></b></p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">Work in groups to develop:</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">A scaffold</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">Some sense of potential gaps</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">Signposting</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">A guide to your review</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">Some reflections and perhaps a recipe</p></div></div></div></section>
-<section id="hour-1-cyber-social-work-3" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:42px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:88px;font-weight:700;line-height:1.1;color:#F3EEE4">Hour 1: Cyber-social work</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Groups of 3-4 + 1 AI</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Three human roles:</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">the <b><span style="color:#FF7A50">Researcher</span></b></p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">the <b><span style="color:#FF7A50">AI operator</span></b></p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">the <b><span style="color:#FF7A50">Peer reviewer</span></b> (someone perhaps familiar with the Researcher's field)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">AI roles:</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Scaffold builder</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Gap finder</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Signposter</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Guide</p></div></div></div></section>
-<section id="match-making" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Match-making</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><p style="font-size:60px;line-height:1.4;color:#D8D2C6">Aim: self-organize into teams of 3</p><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Reviewer: has research question and database of 10+ articles</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">AI operator: comfortable with copy / paste to / from AI</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Peer reviewer: <i>somewhat</i> familiar with the terrain of the researcher</p></div></div></div></section>
-<section id="the-week-5-template" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">The Week 5 Template</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">In the <a href="https://docs.google.com/document/d/1JATwv9qBCeN9ld3AEHc5FeZVi6ZamubNqLHzVQjeWGY/edit?tab=t.r4i6eu3oei2r"><span style="color:#8EA6F0">class document</span></a>: <i>Week 5 Collaboration → Week 5 Template</i></p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Purpose:</span></b> work as human-AI teams to experiment with (a) organizing, (b) finding gaps and (c) signposting a micro-literature review</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Objective:</span></b> a sense of where AI <b><span style="color:#FF7A50">helps</span></b> and <b><span style="color:#FF7A50">hinders</span></b> the preparation of a literature review, and of using AI to <b><span style="color:#FF7A50">role play</span></b> in research</p></div></div></div></section>
-<section id="how-the-template-is-organized" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:42px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:88px;font-weight:700;line-height:1.1;color:#F3EEE4">How the Template is Organized</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Preliminaries:</span></b> team roles, research question, audience, readings, and <b><span style="color:#FF7A50">Prompt 0</span></b> (context only: "don't analyze anything yet")</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Part 1 · Scaffold:</span></b> 1a candidate scaffolds (five organizing principles + combinations); 1b mock scaffold</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Part 2 · Gap Finder:</span></b> 2a candidate gaps; 2b feedback from a "senior scholar"</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><i>Break and group debrief</i></p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Part 3 · Signposting</span></b></p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Part 4 · Guided Writing:</span></b> AI as review guide / auditor</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Part 5 · Conclusion:</span></b> reflection, and a reflexive prompt about the process itself</p></div></div></div></section>
-<section id="the-rhythm-prompt-response-checkpoint" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:45px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 13px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:93px;font-weight:700;line-height:1.1;color:#F3EEE4">The Rhythm: Prompt → Response → Checkpoint</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">The <b><span style="color:#FF7A50">AI Operator</span></b> runs the prompt and pastes the response into the doc</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 61px"><p data-m style="font-size:49px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:49px;line-height:1.4;color:#D8D2C6;flex:1">Some steps take a while: prepare and paste during discussion</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">Then a <b><span style="color:#FF7A50">Checkpoint</span></b> (10 minutes):</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 61px"><p data-m style="font-size:49px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:49px;line-height:1.4;color:#D8D2C6;flex:1">The <b><span style="color:#FF7A50">Researcher</span></b>: does this make sense, given what you know of the literature?</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 61px"><p data-m style="font-size:49px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:49px;line-height:1.4;color:#D8D2C6;flex:1">The <b><span style="color:#FF7A50">Peer Reviewer</span></b>: does this make sense to someone who <i>doesn't</i> know it?</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 61px"><p data-m style="font-size:49px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:49px;line-height:1.4;color:#D8D2C6;flex:1">The group decides, and records its decision</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">You can override the AI at any point: "Feel free to choose something the AI has not volunteered!"</p></div></div></div></section>
-<section id="worked-example-julie-s-case" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:44px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 13px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:91px;font-weight:700;line-height:1.1;color:#F3EEE4">Worked Example: Julie's Case</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 0px"><p data-m style="font-size:52px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:52px;line-height:1.4;color:#F3EEE4;flex:1"><a href="https://docs.google.com/document/d/1JATwv9qBCeN9ld3AEHc5FeZVi6ZamubNqLHzVQjeWGY/edit?tab=t.7xonezswwm2v"><span style="color:#8EA6F0">Week 5 - Julie's Case</span></a> (thanks, Julie!)</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:18px 0px 0px 0px"><p data-m style="font-size:52px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:52px;line-height:1.4;color:#F3EEE4;flex:1">Researcher: Julie · AI Operator and Peer Reviewer: me · Model: Claude Opus 5.5</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:18px 0px 0px 0px"><p data-m style="font-size:52px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:52px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Research question:</span></b> <i>How do leaders of comprehensive International Student and Scholar Services (ISSS) offices understand and address the interconnected organizational factors that influence operational effectiveness?</i></p></div><div style="display:flex;flex-direction:row;gap:23px;padding:18px 0px 0px 0px"><p data-m style="font-size:52px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:52px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Audience:</span></b> higher education and international education researchers, ISSS directors, senior international officers, university administrators</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:18px 0px 0px 0px"><p data-m style="font-size:52px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:52px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Readings:</span></b> a spreadsheet of 45 sources</p></div></div></div></section>
-<section id="prompt-0-context-and-an-audit" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:50px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:103px;font-weight:700;line-height:1.1;color:#F3EEE4">Prompt 0: Context (and an Audit)</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">The AI confirmed the question and audience, and listed all 45 sources</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">Then it flagged what needed checking:</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">A duplicated source with conflicting details (authors, pages)</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">Two "Di Maria (2020)" entries: label them 2020a / 2020b</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">Quotes that come from <i>another</i> source, paraphrases in the quotes column, page ranges rather than pages</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Takeaway:</span></b> an audit before any structure. And check the AI's checks!</p></div></div></div></section>
-<section id="prompt-1a-five-candidate-scaffolds" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:40px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:82px;font-weight:700;line-height:1.1;color:#F3EEE4">Prompt 1a: Five Candidate Scaffolds</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Chronological:</span></b> supported. From adviser as counsellor → compliance agent → under-resourced manager</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Thematic:</span></b> best supported. Each factor (compliance, staffing, authority, process) studied on its own</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Spatial:</span></b> not supportable. Almost all ISSS sources are from the US</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Developmental:</span></b> supported, with a risk: it builds toward systems thinking as <i>the</i> answer, assuming the lens it should justify</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Relational:</span></b> the debates would be <i>constructed</i>. Most sources don't cite each other</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">Plus combinations: thematic sections ending in debates; a general &gt; special funnel; chronological periods with themes inside</p></div></div></div></section>
-<section id="checkpoint-what-does-easy-tell-us" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:45px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 13px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:93px;font-weight:700;line-height:1.1;color:#F3EEE4">Checkpoint: What Does "Easy" Tell Us?</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">Thematic came most easily, because almost every source studies <b><span style="color:#FF7A50">one factor in isolation</span></b></p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 61px"><p data-m style="font-size:49px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:49px;line-height:1.4;color:#D8D2C6;flex:1">Evidence of fragmentation, which supports the gap, <i>if you show it</i> rather than just organize around it</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">The database is shaped by the researcher's framing as well as the field's</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">A question back to the Researcher: is the core "how leaders <b><span style="color:#FF7A50">understand</span></b>", or "how factors <b><span style="color:#FF7A50">interconnect</span></b>"?</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">The group's choice: <b><span style="color:#FF7A50">chronological periods, with themes inside each</span></b></p></div></div></div></section>
-<section id="prompt-1b-mock-scaffold" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:37px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 11px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:77px;font-weight:700;line-height:1.1;color:#F3EEE4">Prompt 1b: Mock Scaffold</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:7px"><div style="display:flex;flex-direction:row;gap:20px;padding:0px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:40px">1.</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">Establishing the foreign student adviser (1954–1997)</p></div><div style="display:flex;flex-direction:row;gap:20px;padding:15px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:40px">2.</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">The compliance turn (2001–2010)</p></div><div style="display:flex;flex-direction:row;gap:20px;padding:15px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:40px">3.</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">Leaders and capacity under strain (2013–2021)</p></div><div style="display:flex;flex-direction:row;gap:20px;padding:15px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:40px">4.</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">Disruption and its aftermath (2022–2026)</p></div></div><div style="display:flex;flex-direction:column;gap:7px"><div style="display:flex;flex-direction:row;gap:20px;padding:0px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:26px">•</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">Each section: an opening sentence, sources in a rough order with one line on each contribution, a closing sentence</p></div><div style="display:flex;flex-direction:row;gap:20px;padding:15px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:26px">•</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">† marks summaries the AI could not verify</p></div><div style="display:flex;flex-direction:row;gap:20px;padding:15px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:26px">•</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Unplaced sources:</span></b> systems theory, economics of international students, two sources it couldn't confirm</p></div><div style="display:flex;flex-direction:row;gap:20px;padding:15px 0px 0px 0px"><p data-m style="font-size:44px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:26px">•</p><p style="font-size:44px;line-height:1.4;color:#F3EEE4;flex:1">Self-critique: Section 3 holds 13 sources, three times as many as some others</p></div></div></div></section>
-<section id="pushing-back-threads-across-periods" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:34px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 10px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:70px;font-weight:700;line-height:1.1;color:#F3EEE4">Pushing Back: Threads Across Periods</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-direction:row;gap:18px;padding:0px 0px 0px 0px"><p data-m style="font-size:40px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:24px">•</p><p style="font-size:40px;line-height:1.4;color:#F3EEE4;flex:1">Peer Reviewer (me): intuitive for a non-specialist, but specialists may contest the history, and the themes don't line up across periods</p></div><div style="display:flex;flex-direction:row;gap:18px;padding:14px 0px 0px 0px"><p data-m style="font-size:40px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:24px">•</p><p style="font-size:40px;line-height:1.4;color:#F3EEE4;flex:1">The AI's response: run the same threads through every period</p></div></div><table style="font-family:'Source Serif 4', Georgia, serif;font-size:37px;color:#F3EEE4;border-bottom:1px solid #33354A"><tr><th style="color:#9C978C;width:12%">Thread</th><th style="color:#9C978C;width:88%">1954–1997</th><th style="color:#9C978C;width:88%">2001–2010</th><th style="color:#9C978C;width:88%">2013–2021</th><th style="color:#9C978C;width:88%">2022–2026</th></tr><tr><td style="color:#FF7A50">Scope of work</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">—</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td></tr><tr><td style="color:#FF7A50">Compliance</td><td style="color:#F3EEE4">(in passing)</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td></tr><tr><td style="color:#FF7A50">Leadership and position</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">—</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td></tr><tr><td style="color:#FF7A50">Capacity and staff</td><td style="color:#F3EEE4">—</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td></tr><tr><td style="color:#FF7A50">Coordination and process</td><td style="color:#F3EEE4">—</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td><td style="color:#F3EEE4">●</td></tr></table><div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-direction:row;gap:18px;padding:0px 0px 0px 0px"><p data-m style="font-size:40px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:24px">•</p><p style="font-size:40px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Empty cells are information</span></b>: but beware of forcing coherence the literature doesn't have</p></div></div></div></section>
-<section id="prompt-2a-candidate-gaps" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:48px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 14px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:100px;font-weight:700;line-height:1.1;color:#F3EEE4">Prompt 2a: Candidate Gaps</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;flex-direction:row;gap:26px;padding:0px 0px 0px 0px"><p data-m style="font-size:57px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:34px">•</p><p style="font-size:57px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Thematic intersection:</span></b> factors studied separately, never together</p></div><div style="display:flex;flex-direction:row;gap:26px;padding:19px 0px 0px 0px"><p data-m style="font-size:57px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:34px">•</p><p style="font-size:57px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">General &gt; special:</span></b> "comprehensive" offices (serving scholars as well as students) are largely missing</p></div><div style="display:flex;flex-direction:row;gap:26px;padding:19px 0px 0px 0px"><p data-m style="font-size:57px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:34px">•</p><p style="font-size:57px;line-height:1.4;color:#F3EEE4;flex:1"><b><span style="color:#FF7A50">Chronological lag:</span></b> US studies of leaders cluster in 2019–2021. Weakest: a lag can close quickly</p></div><div style="display:flex;flex-direction:row;gap:26px;padding:19px 0px 0px 0px"><p data-m style="font-size:57px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:34px">•</p><p style="font-size:57px;line-height:1.4;color:#F3EEE4;flex:1">For each: which sources sit on either side, and <b><span style="color:#FF7A50">what evidence would show the gap is real</span></b>, not just a gap in the database</p></div><div style="display:flex;flex-direction:row;gap:26px;padding:19px 0px 0px 0px"><p data-m style="font-size:57px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:34px">•</p><p style="font-size:57px;line-height:1.4;color:#F3EEE4;flex:1">Plus a draft gap statement. Too much?</p></div></div></div></section>
-<section id="prompt-2b-the-senior-scholar" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:45px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 13px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:93px;font-weight:700;line-height:1.1;color:#F3EEE4">Prompt 2b: The Senior Scholar</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">Verdict: the gap is "plausible but not yet earned"</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">What would persuade: <b><span style="color:#FF7A50">define</span></b> "operational effectiveness"; show <b><span style="color:#FF7A50">one concrete interaction</span></b> between factors; show the <b><span style="color:#FF7A50">search strategy</span></b></p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">What a reviewer would hit: the review's own sources contradict "one at a time"</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">Expected but missing works: all labelled "not in our database". <b><span style="color:#FF7A50">Verify before citing!</span></b></p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:53px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:53px;line-height:1.4;color:#F3EEE4;flex:1">Jargon to use, and things to avoid saying ("No study has..." → "the reviewed literature")</p></div></div></div></section>
-<section id="part-3-signposting" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Part 3: Signposting</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">A rich scaffold: phrasings with blanks, plus questions back to the author</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 69px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">◦</p><p style="font-size:55px;line-height:1.4;color:#D8D2C6;flex:1">"Is SEVIS a cause of change or an intensifier of it?"</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 69px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">◦</p><p style="font-size:55px;line-height:1.4;color:#D8D2C6;flex:1">"Does Kim weaken your claim, or narrow it?"</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Group verdict: "Don't know!"</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Helpful, but perhaps getting into too much guidance?</p></div></div></div></section>
-<section id="part-4-guided-writing" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:46px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 14px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:94px;font-weight:700;line-height:1.1;color:#F3EEE4">Part 4: Guided Writing</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 0px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:54px;line-height:1.4;color:#F3EEE4;flex:1">Keep every decision already made. Don't reopen them</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:54px;line-height:1.4;color:#F3EEE4;flex:1">For each part of the review:</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 62px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:50px;line-height:1.4;color:#D8D2C6;flex:1">the agreed purpose</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 62px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:50px;line-height:1.4;color:#D8D2C6;flex:1">one or two options for how it could unfold</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 62px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:50px;line-height:1.4;color:#D8D2C6;flex:1">two or three phrasings, labelled by <b><span style="color:#FF7A50">stance</span></b> (neutral, critical, concessive, emphatic, interpretive)</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:0px 0px 0px 62px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">◦</p><p style="font-size:50px;line-height:1.4;color:#D8D2C6;flex:1">one neutral question to answer before writing</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:54px;line-height:1.4;color:#F3EEE4;flex:1">Never fill in a claim</p></div><div style="display:flex;flex-direction:row;gap:24px;padding:18px 0px 0px 0px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:32px">•</p><p style="font-size:54px;line-height:1.4;color:#F3EEE4;flex:1">Does this offload <i>less</i> than the signposting version?</p></div></div></div></section>
-<section id="part-5-reflection" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:40px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:82px;font-weight:700;line-height:1.1;color:#F3EEE4">Part 5: Reflection</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">Our reflections: "Useful, but too intrusive, particularly in the latter sections"; "I lose the sense of my own identity here"</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">The AI's recipe, in short:</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">Start from what you wrote; audit before you build</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">Ask for options, then decide yourselves</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">Let AI find gap candidates, but write the gap statement yourselves</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">Write at least one section unaided</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">Leave claims blank, verify everything, read the key sources, keep a log</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">"Stop when it feels too much"</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">But note: the AI quoted reactions we never gave ("just right", "Loved it!"). Check its account of <i>you</i>, too</p></div></div></div></section>
-<section id="your-turn" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Your Turn</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Form your team: Researcher, AI Operator, Peer Reviewer</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Copy the <b><span style="color:#FF7A50">Week 5 Template</span></b> into your group's tab</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Work through the Preliminaries and Parts 1–2, then break and debrief</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Parts 3–5 after the break</p></div></div></div></section>
-<section id="sociology-of-knowledge" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:50px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:103px;font-weight:700;line-height:1.1;color:#F3EEE4">Sociology of Knowledge</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">Study of academic / scholarly societies</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">Navel gazing? Perhaps. But relevant for all academia because it helps us calibrate our writing (tone / citations )</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">We've already touched on this</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 68px"><p data-m style="font-size:54px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">◦</p><p style="font-size:54px;line-height:1.4;color:#D8D2C6;flex:1">Two Cultures (Snow) – Humanities and the Sciences)</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:59px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:35px">•</p><p style="font-size:59px;line-height:1.4;color:#F3EEE4;flex:1">But also: what are <b><span style="color:#FF7A50">financial</span></b> / <b><span style="color:#FF7A50">political</span></b> drivers of research? What are the conceptual or ideological <b><span style="color:#FF7A50">frames</span></b>? What are the standards for <b><span style="color:#FF7A50">evidence</span></b> or <b><span style="color:#FF7A50">truth</span></b>? Compare Spivak (1988) to Liu et al. (2025)</p></div></div></div></section>
-<section id="sociology-of-knowledge-key-figures" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:29px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 8px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:60px;font-weight:700;line-height:1.1;color:#F3EEE4">Sociology of Knowledge: Key figures</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;flex-direction:row;gap:15px;padding:0px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Karl Marx (19th century): How do <i>material conditions</i> influence <i>thought</i>?</p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Emile Durkheim (1912): <i>The Elementary Forms of Religious Life</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Sigmund Freud (1930): <i>Civilization and its Discontents</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Karl Mannheim (1929): <i>Ideology and Utopia</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Thomas Kuhn (1962): <i>The Structure of Scientific Revolutions</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Berger, Luckmann (1966): <i>The Social Construction of Reality</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Bourdieu (1977): <i>Outline of a Theory of Practice</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Michel Foucault (1966, 1969): <i>The Order of Things</i>, <i>The Archaeology of Knowledge</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">David Bloor (1976), <i>Knowledge and social imagery</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Bruno Latour, Steve Woolgar (1979), <i>Laboratory Life</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Edward Said (1976), <i>Orientalism</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Gayatri Spivak (1987), <i>In Other Words</i></p></div><div style="display:flex;flex-direction:row;gap:15px;padding:12px 0px 0px 0px"><p data-m style="font-size:34px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:20px">•</p><p style="font-size:34px;line-height:1.4;color:#F3EEE4;flex:1">Judith Butler (1990), <i>Gender Trouble</i></p></div></div></div></section>
-<section id="sociology-of-knowledge-common-points" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:42px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:88px;font-weight:700;line-height:1.1;color:#F3EEE4">Sociology of Knowledge: Common Points?</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Thinking is not independent of <b><span style="color:#FF7A50">conditions</span></b> of life</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">What are "conditions"?</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Class (Marx), race, gender (Said, Butler, Spivak)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Social facts - fads &amp; fashions (Durkheim)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Ideology - what fundamental beliefs structure or make possible our thinking (Mannheim)</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:0px 0px 0px 57px"><p data-m style="font-size:46px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">◦</p><p style="font-size:46px;line-height:1.4;color:#D8D2C6;flex:1">Paradigms (Kuhn), epistemes (Foucault), habitus (Bourdieu): background forms of knowing and being</p></div><div style="display:flex;flex-direction:row;gap:22px;padding:17px 0px 0px 0px"><p data-m style="font-size:50px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:30px">•</p><p style="font-size:50px;line-height:1.4;color:#F3EEE4;flex:1">Related to unconscious bias (Freud)</p></div></div></div></section>
-<section id="why-does-this-matter" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:47px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 14px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:96px;font-weight:700;line-height:1.1;color:#F3EEE4">Why does this matter?</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;flex-direction:row;gap:25px;padding:0px 0px 0px 0px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">•</p><p style="font-size:55px;line-height:1.4;color:#F3EEE4;flex:1">Often asked to account for your <b><span style="color:#FF7A50">positionality</span></b></p></div><div style="display:flex;flex-direction:row;gap:25px;padding:19px 0px 0px 0px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">•</p><p style="font-size:55px;line-height:1.4;color:#F3EEE4;flex:1">Hard to do! What is your <i>unconscious bias</i>? What are you <i>conscious of being unconscious of</i>?</p></div><div style="display:flex;flex-direction:row;gap:25px;padding:0px 0px 0px 63px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">◦</p><p style="font-size:51px;line-height:1.4;color:#D8D2C6;flex:1">If you knew, it wouldn't be unconscious!</p></div><div style="display:flex;flex-direction:row;gap:25px;padding:19px 0px 0px 0px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">•</p><p style="font-size:55px;line-height:1.4;color:#F3EEE4;flex:1">Irregular verbs:</p></div><div style="display:flex;flex-direction:row;gap:25px;padding:0px 0px 0px 63px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">◦</p><p style="font-size:51px;line-height:1.4;color:#D8D2C6;flex:1">"<b><span style="color:#FF7A50">I think</span></b> critically and independently"</p></div><div style="display:flex;flex-direction:row;gap:25px;padding:0px 0px 0px 63px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">◦</p><p style="font-size:51px;line-height:1.4;color:#D8D2C6;flex:1">"<b><span style="color:#FF7A50">You think</span></b> according to the influences of your economic class and upbringing"</p></div><div style="display:flex;flex-direction:row;gap:25px;padding:0px 0px 0px 63px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:33px">◦</p><p style="font-size:51px;line-height:1.4;color:#D8D2C6;flex:1">"<b><span style="color:#FF7A50">She / He / They think</span></b> as unaware and naive victims of ideology"</p></div></div></div></section>
-<section id="questions-about-an-academic-community" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div style="display:flex;flex-direction:row;gap:64px;flex:1"><div data-fit style="flex:1;display:flex;flex-direction:column;gap:35px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 10px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;color:#F3EEE4">Questions about an academic community:</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:7px"><div style="display:flex;flex-direction:row;gap:18px;padding:0px 0px 0px 0px"><p data-m style="font-size:41px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:25px">•</p><p style="font-size:41px;line-height:1.4;color:#F3EEE4;flex:1">What is its <b><span style="color:#FF7A50">jargon</span></b>? Do you want to reproduce, challenge or modify this jargon?</p></div><div style="display:flex;flex-direction:row;gap:18px;padding:14px 0px 0px 0px"><p data-m style="font-size:41px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:25px">•</p><p style="font-size:41px;line-height:1.4;color:#F3EEE4;flex:1">What are its <b><span style="color:#FF7A50">standards of evidence</span></b>? What does it <b><span style="color:#FF7A50">find persuasive</span></b>? What are the <b><span style="color:#FF7A50">key questions</span></b> it is asking?</p></div><div style="display:flex;flex-direction:row;gap:18px;padding:14px 0px 0px 0px"><p data-m style="font-size:41px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:25px">•</p><p style="font-size:41px;line-height:1.4;color:#F3EEE4;flex:1">How stringent are its expectations about <b><span style="color:#FF7A50">method</span></b>, <b><span style="color:#FF7A50">citation</span></b>, <b><span style="color:#FF7A50">formatting</span></b>?</p></div><div style="display:flex;flex-direction:row;gap:18px;padding:14px 0px 0px 0px"><p data-m style="font-size:41px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:25px">•</p><p style="font-size:41px;line-height:1.4;color:#F3EEE4;flex:1">What are its markers of <b><span style="color:#FF7A50">distinction</span></b> and <b><span style="color:#FF7A50">discernment</span></b> – "tickets to the game"?</p></div><div style="display:flex;flex-direction:row;gap:18px;padding:14px 0px 0px 0px"><p data-m style="font-size:41px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:25px">•</p><p style="font-size:41px;line-height:1.4;color:#F3EEE4;flex:1">Conversely: what seem to be the things <b><span style="color:#FF7A50">not to say</span></b>?</p></div></div></div><div style="display:flex;flex-direction:column;gap:24px;justify-content:center"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAEUALQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKK8l/aV+O+l/s5/CjUvF2pR/bLhXS2sbHfs+1XT/cTd/CvDMx/uo1fD/wAI/wDgrNq8WvSwfEjwxaXGjzy/Ld+HldZrVf8Ark7v5q/8CVv96mlcV7H6dUVj+GvEuneMPD+ma5pF0l9pWowJdWtzH92SJ13K1bFIYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRX52ftx/HXV7z4oL4LtLi90Kz8PtFcB4pHhe5uXTeku5f4VVvl/4HWFar7GDm036Ho5fgpZhiI4eElG/V7H6J0V+dnwi/bs8WeDIoLHxhbN4v0lflN6m2LUIl/9Bl/4Fs/3q+p7b9rn4U3Hgi58U/8ACWWkNlbriW0l+W8R/wDnmYD8+7t02+9Z4fFUsSv3b17dTpzHJ8blUrYmGndar7/8z4l/4K7ePJbzxf4K8IwS/wCj6bbS6lOif89ZflT/AMdR/wDvuvjf4KfB3xB8ZPGmn6Jo1k13dXUvyxL9zb/Ez/3VX+J69z/4RvWP+CgP7RXiC9tGltri4ukwGTfb6Xp0XybpW/ib7qqq/ebfX6jfAn9nzwf+z74YXSvDVgftUir9r1O4G+5um9Wf+76IvyrXot8qt1PB3Z03ws8C2vw1+HXh/wALWshnh0mzjtfNY/fZfvN/31uNdfRRWPmWlbQKKKKBhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAV8v/tR/sa6V8bE1DxNolxJpvjvyFVHmmb7Je+WvyRSr/B/vJ/wLdX1BRQNNp3R+IfiPwz4n+HOtf2T4p0290K8Vt/2e9i270/2H/jT/cqNJrO/V22qlxt+46/e/wDiq/Zjxv8ADrwz8RdKOm+JdDtNbsuSEuo9xU/7LfeX/gNfCnxt/wCCcuraJb3WqfDbUG1W1jXcuiag/wDpH/bKX7rf8C215lfL6dZ88Hyy7o+zy3ijE4OPscSva030lq16P/hzzX9k79oLSv2aNd1ttS8P/a9M17yPPu9O2xS2qRb9u2L7rL8/+xX6SfDT4w+Efi5o41DwprtrqsQXMsSNtlh/66RN8yfjX4u6xba14Sv30zxHpV3ol2u7/R76Bov/AEKvQv2efDuq6h4+tdZtL290i0sP3txe6fP5Uv8AsIrL/fopTxNF8mIV13IxuGyvGwdfL5ckv5H3/rt9yP2Zork/h1rd/wCIvBumahqMKxXk6EnaPvru+V/+BLhvxrrK9JO6uj4+S5W4voFFFFMQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBwfxS+D3g/wCMmhrpni7RYNYt4tzQM+5ZbdmXaWiZTuQ181/Dz/gngnw3+I0ep6f41kl8LI/mtpk1n+9lX/nk7b9v/Atv/Aa+0KKN1ZlRk4Pmg7MhhhSGJY41WNEXaqr/AA1NRRQSFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABXKeN/iP4Z+HOmR3/ifW7LQbN22LLezBAzei/3q6uvxb/ad+J+pfF345eJbu9u2lsbC8lsNOt/4YoImZE2r/t/f/wCB1x4rELDQ5rXPbynLXmVZwbslufpw/wC2T8GEH/I/6aT/ALKyt/7JTf8Ahs/4Lf8AQ/6b/wB8S/8AxFfkLDpqovy1L/Yiun8NeN/a0/5V+J90uDqEtpy+9f5H66f8NpfBT/ooGm/98S//ABFL/wANn/Bb/of9N/74l/8AiK/IL+yv9mhNK30/7Vn/ACon/VCh/PL8P8j9ff8Ahs/4Lf8AQ/6b/wB8S/8AxFH/AA2j8Fv+igab/wB8S/8AxFfkE+m/L92mf2atH9qz/lQf6oYdfbl+H+R+wH/DaPwW/wCigab/AN8S/wDxFH/DZ/wW/wCh/wBN/wC+Jf8A4ivx/TTV/u1Mlgqfw0nms/5UC4Qw7+3L71/kfr1/w2f8Fv8Aof8ATf8AviX/AOIo/wCGzPgt/wBD9pv/AH7l/wDiK/Ir+yk9af8A2UnrS/taf8q/E0XBtB/bl96/yP1y/wCGz/gt/wBD/pv/AHxL/wDEUf8ADZvwW/6H7Tf++Jf/AIivyK/stf7tH9lJ60f2tP8AlX4i/wBTaH88vw/yP11/4bP+C3/Q/wCm/wDfEv8A8RR/w2f8Fv8Aof8ATf8AviX/AOIr8iv7LX+7T00paP7Wn/KvxD/U2h/PL71/kfrl/wANn/Bb/oftO/74l/8AiKP+Gz/gt/0P+m/98S//ABFfkb/ZSvR/ZSetH9rT/lX4lf6mUP55fh/kfrl/w2h8Fv8Aof8ATf8AviX/AOIo/wCG0Pgt/wBD/pv/AHxL/wDEV+RX9lJ60f2Uu2j+1p/yr8Sf9TaH88vw/wAj9pPh/wDG7wJ8UJZIPC3irT9buIk3tb28v70L/e2NhsV39fhDoviDVPh54g03xBol3JY6rYyebBLE23+P/wBAr9uPAXidPG3gfQNfUBF1Oxgvdo6DeivivWweKWJTurNHx2dZP/ZUo8srxl33/qx01FFFegfNBX4SeLU/4uJ4l/7C11/6Nev3br8J/Ff/ACUPxT/2E7r/ANGvXiZp8EfU++4S/jVfRfqCVv8Ah7wJ4o8T2FxfaL4c1bVbKBtstxY2MssSts3bHZU/u1gQpLNKkUUTTSu2xYk++7/wJX61fBbw9on7Pnw48BeB9TuYLbXNYkdSpHNzfGJp5f8AvnaV+irXi4TDfWZNN2SPvM5zZ5XSg6ceacnt5JXb+R+Su/f/AMCp2/5vlr1b9qX4Vf8ACofjTrulwQiLSLxv7S0/H3PIlZvk/wCAvuX/AIDXk6VyTg6cnGXQ9rD4iGJpQrU9pK6/r8CXer/Ky1FsooR2R0/uVBvzX3NqbwT4h03w/Fr1zoOpQ6FPt8rU5rOVLeXd9zZLs21j/K9fbvxU+f8A4JzeB/8Ae07/ANGtXxGn3K6MRSVJxSe6T+88zLcbLGwqSlG3LOUfu6kvy7advqKiuU9tMlptFH+xQO4bKclN+ZKE3PQId8vz0UUUFBRTd/8AsUUE3uZmt7vsSfN/er9k/wBmr/k3/wCH/wD2BbX/ANAFfjZrD/6En/Aq/ZL9mf8A5N/+H3/YEtf/AEAV9DlPxTPy/jN3p0/X9D1GiiivpD8sCvwn8Uf8lD8Uf9hO6/8ARr1+7FfhJ4q+T4h+KG/6id1/6NevEzT4I+p99wj/AB6novzZ9FfsNfCn/hZHxrtNSuYN+j+GlTUp9/3Wn/5d1/76+f8A7ZVf/bI+Ol9r/wC0RbyaFd7IvBM629iyt8n2xW3St/30iJ/wCvqb9kr4S6l8OP2cGlsFgtfF/iGBtT829X5InZD9nR9v8Krtb/gTV8/Tf8E2fH1xM8k/i/QJpZW3u7rPuZ/4m+7XI8PWhh4wpx1er/Q9inmWCrZpVxGJqJRguSKfX+Z/p6HoP7XuiWPx5/Zw8NfFTRIw8+nQLeS7D86W0vyzp9YpFU/8AavgCv1W/Zt+BHiP4T/DbXfBHjG/0zX9EvZGaBLQyYSKVds8Tb1+6T83/A2r81fil8P7v4VfEfX/AApdqztply0UTv8A8tYvvxP/AMDV0rHH0pWjXkrN7+p18OYuknWwNOfNGDbi+8W/0f5nvn7Kn7OHhrxT4R1b4lfEeQQ+DtM83yYHlaJZxF/rZZWX5tq/d2L95gau6v4+/Zp+Jt43hyPwXeeARLiKx8UW9usS27/wvKqPyvT727/gP3q7n4oufDf/AATj8JWtk22O/g05Zyn8XmyiV/8Ax+vhH7/y1NWUcPGFOMU7pN3W9zfB0Z5pUrYqrVlG03GKjKySj1ts233Pvf8AaA8Lah4G/YP8PeHtVjWHUdNubO1nEfzI7LK3zr/stjd+NfOv7L37PN1+0D4vniubiXT/AA3pipJqd1D99t33Yov9ptn3/wCFUr6A+Nus3Ot/8E9fBN3duz3DLpaO7fxbWZf/AGWk/Zvkbwv+wn8RtX0/5NSk/tR3lX7yssSxJ/46BXROlCriI82qUU/uR5mHxWIwuW1fZu1SVVxv2cmk3/Wxg6v8V/2Yvh/qkvh3T/hs/ii0tmME+sfZ0m8x1+8yPK25v975V/u1Q+L37Nngnxx8KZPir8GZ3OmwRvLfaK25tqr/AK3aH+eKVf4l/u/d/wBv5ARNibV/gr7u/wCCal3JqGifETRrpfO08S2s3lP9zdKsqv8A99KiVhQmsVU9jOKSe1lsehmGHnlGH+u4erJyg1zKUm1JNpO6ez10tseBfseeAfD/AMSvjZa6J4k0yLVdKl066l+zOzKm5dm1vlr3LWfAXwK/Z28aa/deP7FNW1C/umm0jwzbxPeJYWP3VZkLbdzsrt87f7tebfsJWy2f7UXkRN+6isdRiX/cV0VK88/amvp7v9or4hSTyGV01NolDf3VRERP++amnKNPDKainLme/ob16dTG5pLD+1lGn7NNpO1/ee3bztva3U1PA2m+E/id+1Xp9hY6XGPBWr64/kaa8PkR/Ztjsi7E+79yvZ/jP8JPg58CviZLqninT5pdFntov7I8G6PI7vcMp/e3E7Ow2R7vlVd3zbW614J+yl/ycZ8Pf+wkv/op67j9veVj+0dqGWZki0yzVf8AZ+V6UHFYeVVxTfN/X/DbF16dSpmdLCxqyjD2bvZ6v3rb9/Pc9z8CeE/gP+1d4X1bSvDnhgeDPEdhBvBht0huIN5+WUBG2ypu+8G56fd+U18Nax4b1DRPFF74cngZ9VtbxtPaGH+OVZduxP8AgdfRX/BOl2T4+XyqzbG0K4/9G29VvDOn22qf8FCJre5XMSeL72b5v76+a6f+PIlE4rEUqc7JSbtpoRhqkstxeJoc8pQjBTSbbaet1d62djvh8GPhN+yz4I0zVfixZP4s8X6pzFpMR82OFv41RNyptT+KV/8AgNS+EH/Z0/aY1B/C1p4SuPAHia4VvsM9uiW5kZf7jIzRO3+w615p+3/q1ze/tDXFrOzeRYaVaxQKP4Vfez/+PPXgfgbVbnQfGvh/ULNmS7tdRtZYnT+8sqVdSvGlV9lGK5Vpt+N97mWGwFXGYNYypXmq0lzJqTSV9ko7Wt95Y+O3wt1f4MeONS8LauFaW1+eC4X7t1A33JV/3v8Ax1kev1n/AGaP+Tf/AIff9gW1/wDQBXxz/wAFTNNt4fEngO/X/j6lsb23k/3FliZf/Qnr7G/Zm/5N++H3/YEtf/QBXqYOkqOIqU47I+RzvFyx2XYevP4nv6q6/Q9Sooor2T4YK/HX4J/CtvjH+1RcaBLFv0xNYurzUf8Ar1jmZmT/AIH8if8AA6/YqvxBPjjxF4E+JvjC58N69f6FcT6jdRSS6fO0Tyr9of5W214+YuMVBzV1c+04bhVn7eNF2k0km+m+p9cft6/H/V9K8eaX4L8J65e6ImkQfaNRl0u5a3d5ZfuRHb/CqfN/21r5a/4Xh8Rv+h/8Tf8Ag4n/APi65bVNUvvEGo3WpaldzX1/dS+bPd3Eu6WVv7zNVXZXz1bETrVHO5+l4HLaGDw0KDgm0tW1u+r/AMvI9U8AftJ+PPCHjTRdavfFmu6xY2dyktzY3eoSyxTxf8tV2O393dX0l/wUH+HVtruj+FvirooW4tJ44rO8uIf44n+e1l/8fdf+BrXwyldRN8TfF1z4VTw1P4n1abw6kSxJpL3jPb7F+dU2/dq4Yh+zlSqXae3kzKtl18ZRxeHtFxupabxfTQ+yvgOLD9pX9kPU/hab2G08S6Im2Aycnasvm2smP7nSNsfdwfavBtF/Yr+KV3rklnrGjReGNKtvmu9bvrqL7LBEv3pflf5vk/yleN+HPEeqeEdYi1TRNSu9I1KDiO6spPKZa7Dxl+0L8R/iJo39keIPGGo6lprDDWm5Ill/3tiJu/4HVutSqRj7WLco6adfUwhgMZhK1T6pUiqdR31Tbi3u420fl0Pr39pDUdF1b9hjw9N4dilj0CO4sLex8/77wRytGjt/tMi7v+BVwn7CfxJ0O+0jxP8ACTxPMkVj4j81rHe2wytLH5UsH+8ybXX/AIFXy3eeP/FF/wCF7fw1c+IdSufD8G3ytJmume3i2/c2pXP/AHPmVvu/dpyxn76NVLZWt+ZnTyRLBVMHUn8UnJPqnpZ+b0179z37xj+xF8VfC3iGWwsPD7eItP8AM222p2dxDtkT+F3VnVlavofwhpVt+wz+znrV/wCIL23bx5r7PJb2VvJv/wBI2bIol/vLFncz/d+b/dr5O0T9qn4uaDpaafZ+PNU+yqu1ftHlXDqv+/KjtXAeJvFms+NdWl1TXtVu9av5fka4vZ2lfZ/7IlONajRbnSi+bz6DqYDH49Ro46pH2aab5U7yt3vol3/I96/YCff+0hY7nZ3/ALKvP/QUrz/9p7/k4n4i/wDYYl/9krgvDninWfCGppqWg6pd6LqCK0S3dlO0Uu1vvpuWq+qavfa7qd1f6ldz39/dN5s93cNullb+8zVzuqvYKlbW9z044SSzCWMb0cVG3XR3v6Hpv7K3/Jx3w+/7Ca/+inrtv2+X/wCMkdT/AOwZZ/8AoD18/wCi6ve+H9Tg1LS7ufTr+1bzYLu0bbLE395WqXxH4m1nxfqz6lruq3et6gyqjXd7O0srKv3U3NSVVewdLre45YScswjjL6KHLbW+97+h9Jf8E6nz8f7v/sBXX/o23rz/AOI3jC5+H37WfifxLZr50+k+Kp7pIv7224+dP+BpvT/gdeYeGfF+veCtRfUPD+r3ui3rxeV9r0+dom2f3Ny/7lUtR1G71rUbq/1C5mvr26laWe4uG3PKzffZm/vU/bWpRprdO5n9RbxtTETa5Zw5bfPX5H3d+0z8EX/af0rQPih8L5YNblms1tbmy8xYpZURmZfv/L5qb3VkevNv2eP2MfGtx8RNI1vxvpH/AAjnhvR7hL2db2RfNuWifeiqqN93d95n/hr558CfFLxd8M7qSfwt4iv9FeQ5kS1k/dS/7yv8rf8AfFbfjb9oX4lfEjTm0/xB4w1G/wBPbiS0Rkt4pf8AeWJE3f8AA66XXw85e1nB83bo2eXDL8yoUHgqFWPstUm0+ZJ9NNGzpv25/jPYfGH4rEaNItzoWhwf2fa3a/dnbfvllX/Z3fIv+5X6Q/szf8m/fD7/ALAdr/6AK/F7Vf8AVPX7Q/szf8m/fD7/ALAdr/6AK9LLqjq1Zzluz5biXDwwmEoUKe0Xb8D1KiiivePzwK/CTxX/AMlD8U/9hO6/9GvX7t1+J3hr4eXvxX/aA1HwlptzbWd7qer3qxy3W/yl2PK/zbP9yvGzJOUYRXc+64VqRpVK1Sbskk38rs5L7iU9Pn+99yvrlf8Agml8Qx/zM/hn/vqf/wCNUv8Aw7U+IP8A0M/hr/vqf/41Xh/UsR/I/wAD7+OfZZ/z/X4/5HyLv30zfX11/wAO0fiF/wBDP4Z/76n/APjVH/DtH4g/9DP4Z/76uP8A41R9RxH8j/ATz7LP+fy/E+RaK+vP+HaXxC/6Gbwz/wB9T/8Axql/4dqfEL/oZvDX/fU//wAao+pYj+R/gH9u5Z/z/X4/5HyF81FfXv8Aw7U+IP8A0M/hr/vqf/41R/w7U+IP/Qz+Gv8Avqf/AONUvqWI/kf4D/t3LP8An+vx/wAj5Cor68/4dpfEL/oZvDP/AH1P/wDGqf8A8O1PiD/0Mvhn/vuf/wCNUfUsR/I/wBZ7ln/P9fj/AJHyHso2V9ef8O1/iFt/5Gbwz/31P/8AGqP+HavxC/6Gbw1/31P/APGqPqWJ/kf4Ff29lf8Az/X4/wCR8gUfx19e/wDDtT4g/wDQz+Gv++p//jVH/DtT4g/9DP4a/wC+p/8A41TWCxD+w/wJ/t3LP+f6/H/I+RaK+vP+HavxC/6Gbw1/31P/APGqP+HanxC/6Gbw1/31P/8AGqX1LEfyP8Cv7dyz/n+vx/yPkDZRX15/w7S+IX/QzeGf++p//jVH/DtH4if9DP4a/wC+rj/41R9SxH8j/Aj+3cs/5/L8f8j4u1X7r1+0P7M3/Jv3w+/7Adr/AOgCvyx/aQ/Z7179nvUNHstf1HTtQm1SCW4ibT/M2oqui/PuVf79fqd+zN/yb98Pv+wHa/8AoAr18shKnUnGSs0fG8UVqeIw9KrSd4t6P5M9Sooor3z85CvyR/Za/wCT4dN/7Deo/wDoq4r9bq/I79lr/k+HTP8AsO6l/wCirivLxvxU/U+tyP8AgYv/AAP8pH6VeL/FPifRPHvhfSdNTSX07WXlidrvzfOj8pGlbG35fu1i6f8AtA6TDotzd6tYXlpdRTrDHbIFb7UXuLqOLymZ+/2WX7+z7vuten3Wk2N3e2V5NbRy3VmWa1lYfNFuXa23/gNY918PvDd5ayW0mjWojm27gi7WO2V5V+Zf9uWVv+Bt716h8kZXjL4mW2h+Av8AhItPEV3JPaR3trazlo3miZ4lL7fvfL5qdv4lqo/xr0dNS1ixjstUuLrTbq3s9sMCN9oeW4e3Xy23beJUZW3bNtdDrPgDw74hOljUdHs7waXIsloJYcCDG37n+z8qfL935V/u0yz+Hvhy01K8voNGtFuriZJ5JgmNzLK06t/39d3/AN52b+KgDBHxr0Vrq6torLUp5Ypfs8BWJNt4/wBqa12xMzf89kZfn2/d3fc+aptE+Mmi65rOlWFrBfZ1FI/KuGg2xK7RTyrE2W3BttvL/D/D/tLRZ/Bnw1b6tr1/Pby3z6y489J3wkX715/kC7dv71i+7727vXRWHg7QNOmtnttJtLd7Ux+Q0car5Xlo8abf91ZXX/gbUAcP42+N1r4c0/xOmm6bdahqel2129vuVFgu54ERpYlbdu+TzVZvu8Btu7aal+M/xqtvg7o2kXFytrNdXk+94Lm6W3/0WJfMupUz95lQfKn8Tui966uf4feHJ9T1K/m0m1ludQhMF1I8I/ep8u4Mf9ram7+9sTP3a1G0Swm1T+0JLWGS9ED2v2hly/lMwZk/3dyr/wB80Acb4m+Mmj+HdM1i6tobnVZ7CKd44rYLtuHislvdiv8Ad+aJ1+aqM3xvtNJ1DXItc0y+0qzsEaQXRjDJhLCK8lRyrf6xUd/u5X5fvV0a/Cnwgsvmr4esN32X+z8eT/y7+V5Wz/v18n+78vStAeB/D5iMT6RaSoT8wlj3bv3HkfNu+9+6+Tn+GgDkoPjloN02lyRWmp/6bM8TZt1/cFbqK1y/z/d8yeL7m7727+FsMsvjRbzWFtd32lXlgbgXmyycrLcM0F7FZqq7fk/evKmPm/iFdVb+BPDtvBawLpVsyW42xl13ug81ZfvN83+tiR/95V9KWXwF4de0ltX0i0a3lE6Mhj/57y+bN/33Kqv/AL1AGBqvxVfSruGA6DfNNLLpcT2h2LNb/bLiWDfL82zavlfwM1b3hnx3pniu51GGwM3m6dL5N0Jo9nlS73Xyv975PyZf71EfgHw4LRbcaVbGNPI2nb8/7iVpYvm+98srM3+87etT+F/Cln4VGqtbO0k2p30l/dTSBQ0krBVz8qr/AAoi/wDARQB0VFFFABRRRQB+b/8AwVN/5G/wH/2D73/0alfZ37M3/Jv3w+/7Adr/AOgCvjT/AIKmoX8W+Btv/QPvP/RiV9l/szf8m/fD7/sB2v8A6AK8yh/vVX5fofW4/wD5FGF9X+cj1KiiivTPkgr8PP8AhLdX8CfGPW9e0G+k03WLPVrx4LuJEd13O6P97/ZZq/cOvwk8Wp/xcHxR/wBhO6/9GvXi5m2oRa7n3fCkVOrVjJXTS/U9fT9sH4zH/mfr/wD8B7f/AONUf8Ng/GX/AKH7UP8AwHt//jVePJ9ynbK+d9vV/nf3n6Z/Z+C/58Q/8BR7F/w2F8ZP+h81D/vxb/8Axqj/AIbC+Mn/AEPmof8Afi3/APjVeO7KKPb1f5394/7OwX/PiH/gKPYv+GwvjJ/0Pmof9+Lf/wCNUf8ADX/xm2f8j5f/APfi3/8AjVeO0Ue3q/zv7w/s7Bf8+If+Ao9i/wCGwfjH/wBD9f8A/gPb/wDxqj/hr/4zf9D5f/8AgPb/APxqvHaKPb1f5394f2dgv+fEP/AUexf8Nf8Axk/6HzUP+/EH/wAapf8AhsL4yf8AQ+6h/wB+IP8A41XjlCfx0e3q/wA7+8Sy/Bf8+If+Ar/I9i/4a/8AjJ/0Pmof9+IP/jVH/DX3xl/6H7UP+/Fv/wDGq8do+/R7er/O/vH/AGdgv+fEP/AUexf8NffGX/oftQ/78W//AMapU/bA+M//AEPuof8Afi3/APjVeOUUe3q/zv72H9nYL/nxD/wFHsf/AA1/8Z/+h91D/vxb/wDxqk/4a/8AjN/0Pl//AOA9v/8AGq8dplHt6v8AO/vF/Z+C/wCfEP8AwFf5Hs3/AA2F8ZP+h91D/vxB/wDGqT/hsL4yf9D5qH/fi3/+NV41Td9Ht6v87+8P7PwX/PiH/gK/yNr4r/Ffxf8AFee0ufFmuT63LZK0UD3CRJ5St87/AHET+5X66fszf8m/fD7/ALAdr/6AK/F7Vf8AVPX7Q/szf8m/fD7/ALAdr/6AK9vK5OU5uTufA8VwhTo04U0kk9lp0PUqKKK+hPzYK/CfxV/yUHxR/wBhO6/9GvX7sV+E/i35PiD4o/7Cd1/6NevEzT4I+p99wl/Gq+i/Ng7s/wDd/wC+aEpiOz09Er5c/XEr6hTKl2UUrl2uGzj/AGKbTqNlMUkNpmynon+zTtlBPKRPRRRQSFFFGygAoSmfwU9KBBTKfRQDGUUfwU+gLGTqv+qev2f/AGZv+Tfvh9/2A7X/ANAFfjHqqfunr9nP2Zv+Tfvh9/2A7X/0AV9DlPxS9D824v8A4dP1/Q9Sooor6I/MQr8KfFqf8XB8Uf8AYTuv/Rr1+61fhZ4s/wCR/wDFH/YTuv8A0a1eFmvwQ9T9A4R/jVfRfmyKFKl2VFDVivlz9fgroZsqXatFFBtYbtWmVK6U35aCGhlH8H+3T6KBWK7pTP46sPUQ++9UZtB9ymVLTaCeUZ/BQlS76bs/u0Ct2CmU/wDgo2UA0Moop/8ABQJK5k6r/qnr9nP2Zv8Ak374ff8AYDtf/QBX4w6x/qnr9nv2Zv8Ak374ff8AYEtf/QBX0OU/FL0PzTi/+HT9f0PUqKKK+iPzEK/C/wAYfJ8QfFCt99dWuv8A0a9fuhX5D/tjfATXfhN8Vtd11LGWbwprl5Le2t9Cm5Imlfc8Tf3WVq8fM6cp0010Pt+FcRCjiZwk7OSVvkzyGGrFc/bawuz7y1Y/tiP/AJ6pXyjiz9ihiIWNij7lY/8Abcf/AD1T/vqj+2Iv7yUuVl/WIGxRWV/bC7flZaZ/bCf31o5WDrwNanVj/wBsJ/fWj+2Iv7yUcrD6xA2KiR2819rVmf2wn99aa+qr/eWjlZMq8WaU03z/AHqb51ZP9qL/AHqX+1k/vJVcjMvbI0qek2x6yv7WT+8lM/tVPSnysn2qN3zldai31mPqqv8A3aZ/ai/3qOVle3TNuHa6bf46Y/yfxLWP/aqbvvUPqq/3l/76pcjH7eNiLWH+R6/aH9mb/k374ff9gO1/9AFfkb8KfhB4n+Ofiy30Hw/ZNMkrp9qu9v7q1i/iZmr9qPCXh218JeGtJ0O0/wCPXTbSK0i/3UTaP/Qa+kyuEo802tD8t4sxEJ+zpJ+9e/orG5RRRXvH52FVbq0hvbdoJ40mif5WSVdyt+FWqKA8zj5fhN4JlbdJ4R0B2/vPpcBP/oNN/wCFReBv+hM8Pf8Agpg/+JrsqKXLHsaqtVX2395xn/CofA3/AEJfh7/wUwf/ABNH/CoPAv8A0Jfh3/wUwf8AxNdnRS5V2H7ar/O/vON/4VH4G/6Ezw9/4KYP/iaP+FR+B/8AoTPD3/gpg/8Aia7Kijlj2D21XpN/ezjf+FR+B/8AoTPD3/gpg/8AiaP+FR+B/wDoTPD3/gpg/wDia7Kinyx7C9tW/nf3s43/AIVH4H/6Ezw9/wCCmD/4mj/hUfgf/oTPD3/gpg/+JrsqKOWPYPbVv5397ON/4VH4H/6Ezw9/4KYP/iaP+FR+B/8AoTPD3/gpg/8Aia7Kijlj2D21b+d/ezjf+FR+B/8AoTPD3/gpg/8AiaP+FReBv+hM8Pf+CmD/AOJrsqKOWPYPbVv5395xv/Co/A3/AEJnh7/wUwf/ABNJ/wAKh8Df9CX4e/8ABTB/8TXZ0UuWPYftqv8AO/vOM/4VB4F/6Evw7/4KYP8A4mlT4S+CIjuTwboCN6rpUA/9lrsqKOWPYPbVP5395n6ZpFlpNuYbGzgsoe0VvGsa/ktaFFFUY77hRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB//Z" alt="Image" style="width:760px;height:760px;object-fit:contain;border-radius:14px"></div></div></section>
-<section id="how-can-you-develop-this-tacit-sense-opt" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:44px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 13px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:91px;font-weight:700;line-height:1.1;color:#F3EEE4">How can you develop this tacit sense? Options:</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 0px"><p data-m style="font-size:52px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:52px;line-height:1.4;color:#F3EEE4;flex:1">Treat it like a research project - study academics like an community</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Read journals</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Attend conferences</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Observe faculty</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Join committees</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Read or scan 'campus' novels &amp; drama</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Maintain a reflective journal</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Share your own research, ask for feedback</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 60px"><p data-m style="font-size:48px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">◦</p><p style="font-size:48px;line-height:1.4;color:#D8D2C6;flex:1">Ask AI to play the role of an academic in a field</p></div></div></div></section>
-<section id="relationship-to-literature-review" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:40px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 12px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:82px;font-weight:700;line-height:1.1;color:#F3EEE4">Relationship to Literature Review</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">Write with your audience in mind</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">But - very important! – not as though you are already "in the club"</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">Take a reference to Spivak. You might know your audience is likely familiar with Spivak's work. But of course you don't say:</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">"<i>As we all know</i>, Spivak argued that"</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">Instead it is as though your audience forgot Spivak's point and you gently remind them: "Spivak argued that..."</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:0px 0px 0px 54px"><p data-m style="font-size:43px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">◦</p><p style="font-size:43px;line-height:1.4;color:#D8D2C6;flex:1">But then you might twist this familiarity: "In the age of AI, it might seem Spivak's arguments regarding grammatization have dated. However,..."</p></div><div style="display:flex;flex-direction:row;gap:21px;padding:16px 0px 0px 0px"><p data-m style="font-size:47px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:28px">•</p><p style="font-size:47px;line-height:1.4;color:#F3EEE4;flex:1">So a literature review can translate your own sociological research into some careful phrasing that both <i>reassures</i> and <i>surprises</i> your community</p></div></div></div></section>
-<section id="week-6-readings-reflexivity-and-position" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:25px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 7px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:51px;font-weight:700;line-height:1.1;color:#F3EEE4">Week 6 Readings: Reflexivity and Positionality</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><p style="font-size:29px;line-height:1.4;color:#D8D2C6">Read <b><span style="color:#FF7A50">one</span></b> of Bloor or Bourdieu, <b><span style="color:#FF7A50">and</span></b> Ahmed:</p><p style="font-size:29px;line-height:1.4;color:#D8D2C6">Bloor, D. (1991). The strong programme in the sociology of knowledge. In <i>Knowledge and social imagery</i> (2nd ed., ch. 1). University of Chicago Press. (First published 1976.) <a href="https://i-share-uiu.primo.exlibrisgroup.com/discovery/search?query=any,contains,Knowledge%20and%20social%20imagery%20Bloor&amp;tab=LibraryCatalog&amp;search_scope=MyInstitution&amp;vid=01CARLI_UIU:CARLI_UIU"><span style="color:#8EA6F0">University Library search</span></a></p><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;flex-direction:row;gap:13px;padding:0px 0px 0px 0px"><p data-m style="font-size:29px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:17px">•</p><p style="font-size:29px;line-height:1.4;color:#F3EEE4;flex:1">Four tenets: causality, impartiality, symmetry, <b><span style="color:#FF7A50">reflexivity</span></b> - a sociology of knowledge must be able to explain itself</p></div><div style="display:flex;flex-direction:row;gap:13px;padding:10px 0px 0px 0px"><p data-m style="font-size:29px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:17px">•</p><p style="font-size:29px;line-height:1.4;color:#F3EEE4;flex:1">Symmetry and AI: explain an AI's right <i>and</i> wrong answers by the same kinds of causes</p></div></div><p style="font-size:29px;line-height:1.4;color:#D8D2C6">Bourdieu, P. (2003). Participant objectivation. <i>Journal of the Royal Anthropological Institute</i>, 9(2), 281–294. <a href="https://doi.org/10.1111/1467-9655.00150"><span style="color:#8EA6F0">doi:10.1111/1467-9655.00150</span></a></p><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;flex-direction:row;gap:13px;padding:0px 0px 0px 0px"><p data-m style="font-size:29px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:17px">•</p><p style="font-size:29px;line-height:1.4;color:#F3EEE4;flex:1">Turning analysis back on the researcher: your position, training and interests are part of the research</p></div></div><p style="font-size:29px;line-height:1.4;color:#D8D2C6">Ahmed, S. (2004). Declarations of whiteness: The non-performativity of anti-racism. <i>borderlands</i>, 3(2). <a href="http://www.borderlands.net.au/vol3no2_2004/ahmed_declarations.htm"><span style="color:#8EA6F0">borderlands.net.au</span></a></p><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;flex-direction:row;gap:13px;padding:0px 0px 0px 0px"><p data-m style="font-size:29px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:17px">•</p><p style="font-size:29px;line-height:1.4;color:#F3EEE4;flex:1">The critique: declaring your privilege or position can stand in for the change it names</p></div><div style="display:flex;flex-direction:row;gap:13px;padding:10px 0px 0px 0px"><p data-m style="font-size:29px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:17px">•</p><p style="font-size:29px;line-height:1.4;color:#F3EEE4;flex:1">What does a positionality statement actually <i>do</i>?</p></div></div><p style="font-size:29px;line-height:1.4;color:#D8D2C6">Optional: Kim, D. O. (2025). Reflection-AI: Artificial intelligence or algorithmic instruction problem? Empowering students through situated knowledges-based reflexivity. <i>Frontiers in Communication</i>, 10. <a href="https://doi.org/10.3389/fcomm.2025.1598082"><span style="color:#8EA6F0">doi:10.3389/fcomm.2025.1598082</span></a></p><div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;flex-direction:row;gap:13px;padding:0px 0px 0px 0px"><p data-m style="font-size:29px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:17px">•</p><p style="font-size:29px;line-height:1.4;color:#F3EEE4;flex:1">Positionality, situated knowledges and student writing with AI</p></div></div><p style="font-size:29px;line-height:1.4;color:#D8D2C6">How do your position - and your use of AI - shape the review you are writing? (Task 6)</p></div></section>
-<section id="next-week-s-activity-task-4-literature-r" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:43px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 13px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:89px;font-weight:700;line-height:1.1;color:#F3EEE4">Next Week's Activity: Task 4 · Literature review writing sample (10%)</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-direction:row;gap:23px;padding:0px 0px 0px 0px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:51px;line-height:1.4;color:#F3EEE4;flex:1">Compare scientific and humanities modes of framing or interpretation; explain which choices serve your question and audience</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:17px 0px 0px 0px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:51px;line-height:1.4;color:#F3EEE4;flex:1">Then develop three paragraphs that <b><span style="color:#FF7A50">synthesize</span></b> literature (rather than describing articles one at a time). What is the literature saying? How do you organize its conversation?</p></div><div style="display:flex;flex-direction:row;gap:23px;padding:17px 0px 0px 0px"><p data-m style="font-size:51px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:31px">•</p><p style="font-size:51px;line-height:1.4;color:#F3EEE4;flex:1">Write one further paragraph of commentary on your choices of audience, voice and evidence</p></div></div><p style="font-size:51px;line-height:1.4;color:#D8D2C6">Due Monday 23 November, 11:59 PM Central</p></div></section>
-<section id="peer-review" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Peer review</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Peer review of Task 4 due Monday 30 November, 11:59 PM Central</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Play the role of "Peer Reviewer" today</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 69px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">◦</p><p style="font-size:55px;line-height:1.4;color:#D8D2C6;flex:1">Visit two other tabs, and review either:</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 69px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">◦</p><p style="font-size:55px;line-height:1.4;color:#D8D2C6;flex:1">the concept map and paragraphs (Week 3), and then comment: is the map understandable? Do you see the gap emerging?</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 69px"><p data-m style="font-size:55px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">◦</p><p style="font-size:55px;line-height:1.4;color:#D8D2C6;flex:1">the literature review sample (Week 4), then comment: is the sample understandable? Do you see the gap emerging?</p></div></div></div></section>
-<section id="reflecting-and-preparing-the-final-revie" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Reflecting and Preparing the Final Review</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><p style="font-size:60px;line-height:1.4;color:#D8D2C6">Review weeks 1-4:</p><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">What kind of literature review is accumulating here?</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Do you see a cogent literature review developing?</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">What more would help? What do you need from me?</p></div></div></div></section>
-<section id="future-weeks" data-transition="push" style="background:#15161D;color:#F3EEE4;font-family:'Source Serif 4', Georgia, serif;padding:64px 104px 56px;display:flex;flex-direction:column"><div data-fit style="display:flex;flex-direction:column;gap:51px"><div style="display:flex;flex-direction:column;gap:20px;padding:0px 0px 15px 0px"><h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:105px;font-weight:700;line-height:1.1;color:#F3EEE4">Future Weeks</h3><div style="width:120px;height:6px;background:#FF7A50;border-radius:3px"></div></div><div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:row;gap:27px;padding:0px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Fall break (23 November): no seminar</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Week 6 (30 November): Reflexivity, positionality and AI in scholarship</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Week 7 (7 December): The future of scholarship and final review workshop</p></div><div style="display:flex;flex-direction:row;gap:27px;padding:20px 0px 0px 0px"><p data-m style="font-size:60px;line-height:1.4;color:#FF7A50;font-weight:700;min-width:36px">•</p><p style="font-size:60px;line-height:1.4;color:#F3EEE4;flex:1">Final literature review due Tuesday, December 15, 11:59 PM Central</p></div></div></div></section></div>
-<div id="bar"></div>
-<div id="help">← → or click to step through · F full screen</div>
-<div id="nav"><button id="prev" type="button" aria-label="Previous">←</button><span id="count"></span><button id="next" type="button" aria-label="Next">→</button><button id="fs" type="button" aria-label="Full screen">⤢</button></div>
+</head>
+<body>
+<div id="viewport"><div id="stage" role="region" aria-roledescription="slide deck" aria-label="590 Lecture 5">
+<section class="slide cover" id="590-lecture-5" data-title="590 Lecture 5">
+<div class="cover-mirror" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="cover-inner"><h1>590 Lecture 5</h1><div class="cover-links"></div></div></section>
+<section class="slide content" id="what-we-ve-covered" data-title="What We&#x27;ve Covered">
+<div class="frame"><header class="slide-head"><h3>What We've Covered</h3></header>
+<div class="body" data-fit><ul>
+<li>Week 1: Research Topic &amp; Question</li>
+<li>Week 2: Method &amp; Recipe for the Literature Review</li>
+<li>Week 3: Applying AI to Close &amp; Distant Reading</li>
+<li>Week 4: Difficult Texts, Audiences and Scholarly Voice</li>
+</ul></div></div></section>
+<section class="slide content" id="today-from-databases-and-maps-to-scaffold-and-ga" data-title="Today: From Databases and Maps to Scaffold and Gaps...">
+<div class="frame"><header class="slide-head"><h3>Today: From Databases and Maps to Scaffold and Gaps...</h3></header>
+<div class="body" data-fit><ul>
+<li>Hour 1: Structure</li>
+<li>Hour 2: Signposting</li>
+<li>Hour 3: Knowing your Community - Toward a Sociology of Knowledge (but we'll see)</li>
+</ul></div></div></section>
+<section class="slide content" id="hour-1-cyber-social-work" data-title="Hour 1: Cyber-social work">
+<div class="frame"><header class="slide-head"><h3>Hour 1: Cyber-social work</h3></header>
+<div class="body" data-fit><p>At this point we should have some sense of:</p><ul>
+<li>Research topic / question (week 1)</li>
+<li>Reproducible recipe (week 2)</li>
+<li>Literature (week 3)
+<ul>
+<li>Database (small, annotated)</li>
+<li>Conceptual map</li>
+</ul>
+</li>
+<li>(Perhaps) an emerging sense of how to <strong>structure</strong> the review to demonstrate a <strong>gap</strong></li>
+<li>(Perhaps) a sense of our scholarly audience / community</li>
+</ul></div></div></section>
+<section class="slide content" id="hour-1-cyber-social-work-2" data-title="Hour 1: Cyber-social work">
+<div class="frame"><header class="slide-head"><h3>Hour 1: Cyber-social work</h3></header>
+<div class="body" data-fit><p>What we want next</p><ul>
+<li>Convert our <strong>database and map</strong> into a mock <strong>scaffold and gap</strong></li>
+<li>Work in groups to develop:
+<ul>
+<li>A scaffold</li>
+<li>Some sense of potential gaps</li>
+<li>Signposting</li>
+<li>A guide to your review</li>
+<li>Some reflections and perhaps a recipe</li>
+</ul>
+</li>
+</ul></div></div></section>
+<section class="slide content" id="hour-1-cyber-social-work-3" data-title="Hour 1: Cyber-social work">
+<div class="frame"><header class="slide-head"><h3>Hour 1: Cyber-social work</h3></header>
+<div class="body" data-fit><ul>
+<li>
+<p>Groups of 3-4 + 1 AI</p>
+</li>
+<li>
+<p>Three human roles:</p>
+<ul>
+<li>the <strong>Researcher</strong></li>
+<li>the <strong>AI operator</strong></li>
+<li>the <strong>Peer reviewer</strong> (someone perhaps familiar with the Researcher's field)</li>
+</ul>
+</li>
+<li>
+<p>AI roles:</p>
+<ul>
+<li>Scaffold builder</li>
+<li>Gap finder</li>
+<li>Signposter</li>
+<li>Guide</li>
+</ul>
+</li>
+</ul></div></div></section>
+<section class="slide content" id="match-making" data-title="Match-making">
+<div class="frame"><header class="slide-head"><h3>Match-making</h3></header>
+<div class="body" data-fit><p>Aim: self-organize into teams of 3</p><ul>
+<li>Reviewer: has research question and database of 10+ articles</li>
+<li>AI operator: comfortable with copy / paste to / from AI</li>
+<li>Peer reviewer: <em>somewhat</em> familiar with the terrain of the researcher</li>
+</ul></div></div></section>
+<section class="slide content" id="the-week-5-template" data-title="The Week 5 Template">
+<div class="frame"><header class="slide-head"><h3>The Week 5 Template</h3></header>
+<div class="body" data-fit><ul>
+<li>In the <a href="https://docs.google.com/document/d/1JATwv9qBCeN9ld3AEHc5FeZVi6ZamubNqLHzVQjeWGY/edit?tab=t.r4i6eu3oei2r" rel="noopener" target="_blank">class document</a>: <em>Week 5 Collaboration → Week 5 Template</em></li>
+<li><strong>Purpose:</strong> work as human-AI teams to experiment with (a) organizing, (b) finding gaps and (c) signposting a micro-literature review</li>
+<li><strong>Objective:</strong> a sense of where AI <strong>helps</strong> and <strong>hinders</strong> the preparation of a literature review, and of using AI to <strong>role play</strong> in research</li>
+</ul></div></div></section>
+<section class="slide content" id="how-the-template-is-organized" data-title="How the Template is Organized">
+<div class="frame"><header class="slide-head"><h3>How the Template is Organized</h3></header>
+<div class="body" data-fit><ul>
+<li><strong>Preliminaries:</strong> team roles, research question, audience, readings, and <strong>Prompt 0</strong> (context only: "don't analyze anything yet")</li>
+<li><strong>Part 1 · Scaffold:</strong> 1a candidate scaffolds (five organizing principles + combinations); 1b mock scaffold</li>
+<li><strong>Part 2 · Gap Finder:</strong> 2a candidate gaps; 2b feedback from a "senior scholar"</li>
+<li><em>Break and group debrief</em></li>
+<li><strong>Part 3 · Signposting</strong></li>
+<li><strong>Part 4 · Guided Writing:</strong> AI as review guide / auditor</li>
+<li><strong>Part 5 · Conclusion:</strong> reflection, and a reflexive prompt about the process itself</li>
+</ul></div></div></section>
+<section class="slide content" id="the-rhythm-prompt-response-checkpoint" data-title="The Rhythm: Prompt → Response → Checkpoint">
+<div class="frame"><header class="slide-head"><h3>The Rhythm: Prompt → Response → Checkpoint</h3></header>
+<div class="body" data-fit><ul>
+<li>The <strong>AI Operator</strong> runs the prompt and pastes the response into the doc
+<ul>
+<li>Some steps take a while: prepare and paste during discussion</li>
+</ul>
+</li>
+<li>Then a <strong>Checkpoint</strong> (10 minutes):
+<ul>
+<li>The <strong>Researcher</strong>: does this make sense, given what you know of the literature?</li>
+<li>The <strong>Peer Reviewer</strong>: does this make sense to someone who <em>doesn't</em> know it?</li>
+<li>The group decides, and records its decision</li>
+</ul>
+</li>
+<li>You can override the AI at any point: "Feel free to choose something the AI has not volunteered!"</li>
+</ul></div></div></section>
+<section class="slide content" id="worked-example-julie-s-case" data-title="Worked Example: Julie&#x27;s Case">
+<div class="frame"><header class="slide-head"><h3>Worked Example: Julie's Case</h3></header>
+<div class="body" data-fit><ul>
+<li><a href="https://docs.google.com/document/d/1JATwv9qBCeN9ld3AEHc5FeZVi6ZamubNqLHzVQjeWGY/edit?tab=t.7xonezswwm2v" rel="noopener" target="_blank">Week 5 - Julie's Case</a> (thanks, Julie!)</li>
+<li>Researcher: Julie · AI Operator and Peer Reviewer: me · Model: Claude Opus 5.5</li>
+<li><strong>Research question:</strong> <em>How do leaders of comprehensive International Student and Scholar Services (ISSS) offices understand and address the interconnected organizational factors that influence operational effectiveness?</em></li>
+<li><strong>Audience:</strong> higher education and international education researchers, ISSS directors, senior international officers, university administrators</li>
+<li><strong>Readings:</strong> a spreadsheet of 45 sources</li>
+</ul></div></div></section>
+<section class="slide content" id="prompt-0-context-and-an-audit" data-title="Prompt 0: Context (and an Audit)">
+<div class="frame"><header class="slide-head"><h3>Prompt 0: Context (and an Audit)</h3></header>
+<div class="body" data-fit><ul>
+<li>The AI confirmed the question and audience, and listed all 45 sources</li>
+<li>Then it flagged what needed checking:
+<ul>
+<li>A duplicated source with conflicting details (authors, pages)</li>
+<li>Two "Di Maria (2020)" entries: label them 2020a / 2020b</li>
+<li>Quotes that come from <em>another</em> source, paraphrases in the quotes column, page ranges rather than pages</li>
+</ul>
+</li>
+<li><strong>Takeaway:</strong> an audit before any structure. And check the AI's checks!</li>
+</ul></div></div></section>
+<section class="slide content" id="prompt-1a-five-candidate-scaffolds" data-title="Prompt 1a: Five Candidate Scaffolds">
+<div class="frame"><header class="slide-head"><h3>Prompt 1a: Five Candidate Scaffolds</h3></header>
+<div class="body" data-fit><ul>
+<li><strong>Chronological:</strong> supported. From adviser as counsellor → compliance agent → under-resourced manager</li>
+<li><strong>Thematic:</strong> best supported. Each factor (compliance, staffing, authority, process) studied on its own</li>
+<li><strong>Spatial:</strong> not supportable. Almost all ISSS sources are from the US</li>
+<li><strong>Developmental:</strong> supported, with a risk: it builds toward systems thinking as <em>the</em> answer, assuming the lens it should justify</li>
+<li><strong>Relational:</strong> the debates would be <em>constructed</em>. Most sources don't cite each other</li>
+<li>Plus combinations: thematic sections ending in debates; a general &gt; special funnel; chronological periods with themes inside</li>
+</ul></div></div></section>
+<section class="slide content" id="checkpoint-what-does-easy-tell-us" data-title="Checkpoint: What Does &quot;Easy&quot; Tell Us?">
+<div class="frame"><header class="slide-head"><h3>Checkpoint: What Does "Easy" Tell Us?</h3></header>
+<div class="body" data-fit><ul>
+<li>Thematic came most easily, because almost every source studies <strong>one factor in isolation</strong>
+<ul>
+<li>Evidence of fragmentation, which supports the gap, <em>if you show it</em> rather than just organize around it</li>
+</ul>
+</li>
+<li>The database is shaped by the researcher's framing as well as the field's</li>
+<li>A question back to the Researcher: is the core "how leaders <strong>understand</strong>", or "how factors <strong>interconnect</strong>"?</li>
+<li>The group's choice: <strong>chronological periods, with themes inside each</strong></li>
+</ul></div></div></section>
+<section class="slide content" id="prompt-1b-mock-scaffold" data-title="Prompt 1b: Mock Scaffold">
+<div class="frame"><header class="slide-head"><h3>Prompt 1b: Mock Scaffold</h3></header>
+<div class="body" data-fit><ol>
+<li>Establishing the foreign student adviser (1954–1997)</li>
+<li>The compliance turn (2001–2010)</li>
+<li>Leaders and capacity under strain (2013–2021)</li>
+<li>Disruption and its aftermath (2022–2026)</li>
+</ol><ul>
+<li>Each section: an opening sentence, sources in a rough order with one line on each contribution, a closing sentence</li>
+<li>† marks summaries the AI could not verify</li>
+<li><strong>Unplaced sources:</strong> systems theory, economics of international students, two sources it couldn't confirm</li>
+<li>Self-critique: Section 3 holds 13 sources, three times as many as some others</li>
+</ul></div></div></section>
+<section class="slide content" id="pushing-back-threads-across-periods" data-title="Pushing Back: Threads Across Periods">
+<div class="frame"><header class="slide-head"><h3>Pushing Back: Threads Across Periods</h3></header>
+<div class="body" data-fit><ul>
+<li>Peer Reviewer (me): intuitive for a non-specialist, but specialists may contest the history, and the themes don't line up across periods</li>
+<li>The AI's response: run the same threads through every period</li>
+</ul><table>
+<thead>
+<tr>
+<th>Thread</th>
+<th>1954–1997</th>
+<th>2001–2010</th>
+<th>2013–2021</th>
+<th>2022–2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope of work</td>
+<td>●</td>
+<td>—</td>
+<td>●</td>
+<td>●</td>
+</tr>
+<tr>
+<td>Compliance</td>
+<td>(in passing)</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+</tr>
+<tr>
+<td>Leadership and position</td>
+<td>●</td>
+<td>—</td>
+<td>●</td>
+<td>●</td>
+</tr>
+<tr>
+<td>Capacity and staff</td>
+<td>—</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+</tr>
+<tr>
+<td>Coordination and process</td>
+<td>—</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+</tr>
+</tbody>
+</table><ul>
+<li><strong>Empty cells are information</strong>: but beware of forcing coherence the literature doesn't have</li>
+</ul></div></div></section>
+<section class="slide content" id="prompt-2a-candidate-gaps" data-title="Prompt 2a: Candidate Gaps">
+<div class="frame"><header class="slide-head"><h3>Prompt 2a: Candidate Gaps</h3></header>
+<div class="body" data-fit><ul>
+<li><strong>Thematic intersection:</strong> factors studied separately, never together</li>
+<li><strong>General &gt; special:</strong> "comprehensive" offices (serving scholars as well as students) are largely missing</li>
+<li><strong>Chronological lag:</strong> US studies of leaders cluster in 2019–2021. Weakest: a lag can close quickly</li>
+<li>For each: which sources sit on either side, and <strong>what evidence would show the gap is real</strong>, not just a gap in the database</li>
+<li>Plus a draft gap statement. Too much?</li>
+</ul></div></div></section>
+<section class="slide content" id="prompt-2b-the-senior-scholar" data-title="Prompt 2b: The Senior Scholar">
+<div class="frame"><header class="slide-head"><h3>Prompt 2b: The Senior Scholar</h3></header>
+<div class="body" data-fit><ul>
+<li>Verdict: the gap is "plausible but not yet earned"</li>
+<li>What would persuade: <strong>define</strong> "operational effectiveness"; show <strong>one concrete interaction</strong> between factors; show the <strong>search strategy</strong></li>
+<li>What a reviewer would hit: the review's own sources contradict "one at a time"</li>
+<li>Expected but missing works: all labelled "not in our database". <strong>Verify before citing!</strong></li>
+<li>Jargon to use, and things to avoid saying ("No study has..." → "the reviewed literature")</li>
+</ul></div></div></section>
+<section class="slide content" id="part-3-signposting" data-title="Part 3: Signposting">
+<div class="frame"><header class="slide-head"><h3>Part 3: Signposting</h3></header>
+<div class="body" data-fit><ul>
+<li>A rich scaffold: phrasings with blanks, plus questions back to the author
+<ul>
+<li>"Is SEVIS a cause of change or an intensifier of it?"</li>
+<li>"Does Kim weaken your claim, or narrow it?"</li>
+</ul>
+</li>
+<li>Group verdict: "Don't know!"</li>
+<li>Helpful, but perhaps getting into too much guidance?</li>
+</ul></div></div></section>
+<section class="slide content" id="part-4-guided-writing" data-title="Part 4: Guided Writing">
+<div class="frame"><header class="slide-head"><h3>Part 4: Guided Writing</h3></header>
+<div class="body" data-fit><ul>
+<li>Keep every decision already made. Don't reopen them</li>
+<li>For each part of the review:
+<ul>
+<li>the agreed purpose</li>
+<li>one or two options for how it could unfold</li>
+<li>two or three phrasings, labelled by <strong>stance</strong> (neutral, critical, concessive, emphatic, interpretive)</li>
+<li>one neutral question to answer before writing</li>
+</ul>
+</li>
+<li>Never fill in a claim</li>
+<li>Does this offload <em>less</em> than the signposting version?</li>
+</ul></div></div></section>
+<section class="slide content" id="part-5-reflection" data-title="Part 5: Reflection">
+<div class="frame"><header class="slide-head"><h3>Part 5: Reflection</h3></header>
+<div class="body" data-fit><ul>
+<li>Our reflections: "Useful, but too intrusive, particularly in the latter sections"; "I lose the sense of my own identity here"</li>
+<li>The AI's recipe, in short:
+<ul>
+<li>Start from what you wrote; audit before you build</li>
+<li>Ask for options, then decide yourselves</li>
+<li>Let AI find gap candidates, but write the gap statement yourselves</li>
+<li>Write at least one section unaided</li>
+<li>Leave claims blank, verify everything, read the key sources, keep a log</li>
+<li>"Stop when it feels too much"</li>
+</ul>
+</li>
+<li>But note: the AI quoted reactions we never gave ("just right", "Loved it!"). Check its account of <em>you</em>, too</li>
+</ul></div></div></section>
+<section class="slide content" id="your-turn" data-title="Your Turn">
+<div class="frame"><header class="slide-head"><h3>Your Turn</h3></header>
+<div class="body" data-fit><ul>
+<li>Form your team: Researcher, AI Operator, Peer Reviewer</li>
+<li>Copy the <strong>Week 5 Template</strong> into your group's tab</li>
+<li>Work through the Preliminaries and Parts 1–2, then break and debrief</li>
+<li>Parts 3–5 after the break</li>
+</ul></div></div></section>
+<section class="slide content" id="sociology-of-knowledge" data-title="Sociology of Knowledge">
+<div class="frame"><header class="slide-head"><h3>Sociology of Knowledge</h3></header>
+<div class="body" data-fit><ul>
+<li>Study of academic / scholarly societies</li>
+<li>Navel gazing? Perhaps. But relevant for all academia because it helps us calibrate our writing (tone / citations )</li>
+<li>We've already touched on this
+<ul>
+<li>Two Cultures (Snow) – Humanities and the Sciences)</li>
+</ul>
+</li>
+<li>But also: what are <strong>financial</strong> / <strong>political</strong> drivers of research? What are the conceptual or ideological <strong>frames</strong>? What are the standards for <strong>evidence</strong> or <strong>truth</strong>? Compare Spivak (1988) to Liu et al. (2025)</li>
+</ul></div></div></section>
+<section class="slide content" id="sociology-of-knowledge-key-figures" data-title="Sociology of Knowledge: Key figures">
+<div class="frame"><header class="slide-head"><h3>Sociology of Knowledge: Key figures</h3></header>
+<div class="body" data-fit><ul>
+<li>Karl Marx (19th century): How do <em>material conditions</em> influence <em>thought</em>?</li>
+<li>Emile Durkheim (1912): <em>The Elementary Forms of Religious Life</em></li>
+<li>Sigmund Freud (1930): <em>Civilization and its Discontents</em></li>
+<li>Karl Mannheim (1929): <em>Ideology and Utopia</em></li>
+<li>Thomas Kuhn (1962): <em>The Structure of Scientific Revolutions</em></li>
+<li>Berger, Luckmann (1966): <em>The Social Construction of Reality</em></li>
+<li>Bourdieu (1977): <em>Outline of a Theory of Practice</em></li>
+<li>Michel Foucault (1966, 1969): <em>The Order of Things</em>, <em>The Archaeology of Knowledge</em></li>
+<li>David Bloor (1976), <em>Knowledge and social imagery</em></li>
+<li>Bruno Latour, Steve Woolgar (1979), <em>Laboratory Life</em></li>
+<li>Edward Said (1976), <em>Orientalism</em></li>
+<li>Gayatri Spivak (1987), <em>In Other Words</em></li>
+<li>Judith Butler (1990), <em>Gender Trouble</em></li>
+</ul></div></div></section>
+<section class="slide content" id="sociology-of-knowledge-common-points" data-title="Sociology of Knowledge: Common Points?">
+<div class="frame"><header class="slide-head"><h3>Sociology of Knowledge: Common Points?</h3></header>
+<div class="body" data-fit><ul>
+<li>Thinking is not independent of <strong>conditions</strong> of life</li>
+<li>What are "conditions"?
+<ul>
+<li>Class (Marx), race, gender (Said, Butler, Spivak)</li>
+<li>Social facts - fads &amp; fashions (Durkheim)</li>
+<li>Ideology - what fundamental beliefs structure or make possible our thinking (Mannheim)</li>
+<li>Paradigms (Kuhn), epistemes (Foucault), habitus (Bourdieu): background forms of knowing and being</li>
+</ul>
+</li>
+<li>Related to unconscious bias (Freud)</li>
+</ul></div></div></section>
+<section class="slide content" id="why-does-this-matter" data-title="Why does this matter?">
+<div class="frame"><header class="slide-head"><h3>Why does this matter?</h3></header>
+<div class="body" data-fit><ul>
+<li>Often asked to account for your <strong>positionality</strong></li>
+<li>Hard to do! What is your <em>unconscious bias</em>? What are you <em>conscious of being unconscious of</em>?
+<ul>
+<li>If you knew, it wouldn't be unconscious!</li>
+</ul>
+</li>
+<li>Irregular verbs:
+<ul>
+<li>"<strong>I think</strong> critically and independently"</li>
+<li>"<strong>You think</strong> according to the influences of your economic class and upbringing"</li>
+<li>"<strong>She / He / They think</strong> as unaware and naive victims of ideology"</li>
+</ul>
+</li>
+</ul></div></div></section>
+<section class="slide content" id="questions-about-an-academic-community" data-title="Questions about an academic community:">
+<div class="frame"><header class="slide-head"><h3>Questions about an academic community:</h3></header>
+<div class="body" data-fit><div class="split img-split"><div class="split-text"><ul>
+<li>What is its <strong>jargon</strong>? Do you want to reproduce, challenge or modify this jargon?</li>
+<li>What are its <strong>standards of evidence</strong>? What does it <strong>find persuasive</strong>? What are the <strong>key questions</strong> it is asking?</li>
+<li>How stringent are its expectations about <strong>method</strong>, <strong>citation</strong>, <strong>formatting</strong>?</li>
+<li>What are its markers of <strong>distinction</strong> and <strong>discernment</strong> – "tickets to the game"?</li>
+<li>Conversely: what seem to be the things <strong>not to say</strong>?</li>
+</ul></div><div class="split-viz"><p><img alt="Image" data-zoom="1" loading="eager" src="data:image/jpeg;base64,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"/></p></div></div></div></div></section>
+<section class="slide content" id="how-can-you-develop-this-tacit-sense-options" data-title="How can you develop this tacit sense? Options:">
+<div class="frame"><header class="slide-head"><h3>How can you develop this tacit sense? Options:</h3></header>
+<div class="body" data-fit><ul>
+<li>Treat it like a research project - study academics like an community
+<ul>
+<li>Read journals</li>
+<li>Attend conferences</li>
+<li>Observe faculty</li>
+<li>Join committees</li>
+<li>Read or scan 'campus' novels &amp; drama</li>
+<li>Maintain a reflective journal</li>
+<li>Share your own research, ask for feedback</li>
+<li>Ask AI to play the role of an academic in a field</li>
+</ul>
+</li>
+</ul></div></div></section>
+<section class="slide content" id="relationship-to-literature-review" data-title="Relationship to Literature Review">
+<div class="frame"><header class="slide-head"><h3>Relationship to Literature Review</h3></header>
+<div class="body" data-fit><ul>
+<li>Write with your audience in mind</li>
+<li>But - very important! – not as though you are already "in the club"</li>
+<li>Take a reference to Spivak. You might know your audience is likely familiar with Spivak's work. But of course you don't say:
+<ul>
+<li>"<em>As we all know</em>, Spivak argued that"</li>
+<li>Instead it is as though your audience forgot Spivak's point and you gently remind them: "Spivak argued that..."</li>
+<li>But then you might twist this familiarity: "In the age of AI, it might seem Spivak's arguments regarding grammatization have dated. However,..."</li>
+</ul>
+</li>
+<li>So a literature review can translate your own sociological research into some careful phrasing that both <em>reassures</em> and <em>surprises</em> your community</li>
+</ul></div></div></section>
+<section class="slide content" id="week-6-readings-reflexivity-and-positionality" data-title="Week 6 Readings: Reflexivity and Positionality">
+<div class="frame"><header class="slide-head"><h3>Week 6 Readings: Reflexivity and Positionality</h3></header>
+<div class="body" data-fit><p>Read <strong>one</strong> of Bloor or Bourdieu, <strong>and</strong> Ahmed:</p><p>Bloor, D. (1991). The strong programme in the sociology of knowledge. In <em>Knowledge and social imagery</em> (2nd ed., ch. 1). University of Chicago Press. (First published 1976.) <a href="https://i-share-uiu.primo.exlibrisgroup.com/discovery/search?query=any,contains,Knowledge%20and%20social%20imagery%20Bloor&amp;tab=LibraryCatalog&amp;search_scope=MyInstitution&amp;vid=01CARLI_UIU:CARLI_UIU" rel="noopener" target="_blank">University Library search</a></p><ul>
+<li>Four tenets: causality, impartiality, symmetry, <strong>reflexivity</strong> - a sociology of knowledge must be able to explain itself</li>
+<li>Symmetry and AI: explain an AI's right <em>and</em> wrong answers by the same kinds of causes</li>
+</ul><p>Bourdieu, P. (2003). Participant objectivation. <em>Journal of the Royal Anthropological Institute</em>, 9(2), 281–294. <a href="https://doi.org/10.1111/1467-9655.00150" rel="noopener" target="_blank">doi:10.1111/1467-9655.00150</a></p><ul>
+<li>Turning analysis back on the researcher: your position, training and interests are part of the research</li>
+</ul><p>Ahmed, S. (2004). Declarations of whiteness: The non-performativity of anti-racism. <em>borderlands</em>, 3(2). <a href="http://www.borderlands.net.au/vol3no2_2004/ahmed_declarations.htm" rel="noopener" target="_blank">borderlands.net.au</a></p><ul>
+<li>The critique: declaring your privilege or position can stand in for the change it names</li>
+<li>What does a positionality statement actually <em>do</em>?</li>
+</ul><p>Optional: Kim, D. O. (2025). Reflection-AI: Artificial intelligence or algorithmic instruction problem? Empowering students through situated knowledges-based reflexivity. <em>Frontiers in Communication</em>, 10. <a href="https://doi.org/10.3389/fcomm.2025.1598082" rel="noopener" target="_blank">doi:10.3389/fcomm.2025.1598082</a></p><ul>
+<li>Positionality, situated knowledges and student writing with AI</li>
+</ul><p>How do your position - and your use of AI - shape the review you are writing? (Task 6)</p></div></div></section>
+<section class="slide content" id="next-week-s-activity-task-4-literature-review-wr" data-title="Next Week&#x27;s Activity: Task 4 · Literature review writing sample (10%)">
+<div class="frame"><header class="slide-head"><h3>Next Week's Activity: Task 4 · Literature review writing sample (10%)</h3></header>
+<div class="body" data-fit><ul>
+<li>Compare scientific and humanities modes of framing or interpretation; explain which choices serve your question and audience</li>
+<li>Then develop three paragraphs that <strong>synthesize</strong> literature (rather than describing articles one at a time). What is the literature saying? How do you organize its conversation?</li>
+<li>Write one further paragraph of commentary on your choices of audience, voice and evidence</li>
+</ul><p>Due Monday 23 November, 11:59 PM Central</p></div></div></section>
+<section class="slide content" id="peer-review" data-title="Peer review">
+<div class="frame"><header class="slide-head"><h3>Peer review</h3></header>
+<div class="body" data-fit><ul>
+<li>Peer review of Task 4 due Monday 30 November, 11:59 PM Central</li>
+<li>Play the role of "Peer Reviewer" today
+<ul>
+<li>Visit two other tabs, and review either:</li>
+<li>the concept map and paragraphs (Week 3), and then comment: is the map understandable? Do you see the gap emerging?</li>
+<li>the literature review sample (Week 4), then comment: is the sample understandable? Do you see the gap emerging?</li>
+</ul>
+</li>
+</ul></div></div></section>
+<section class="slide content" id="reflecting-and-preparing-the-final-review" data-title="Reflecting and Preparing the Final Review">
+<div class="frame"><header class="slide-head"><h3>Reflecting and Preparing the Final Review</h3></header>
+<div class="body" data-fit><p>Review weeks 1-4:</p><ul>
+<li>What kind of literature review is accumulating here?</li>
+<li>Do you see a cogent literature review developing?</li>
+<li>What more would help? What do you need from me?</li>
+</ul></div></div></section>
+<section class="slide content" id="future-weeks" data-title="Future Weeks">
+<div class="frame"><header class="slide-head"><h3>Future Weeks</h3></header>
+<div class="body" data-fit><ul>
+<li>Fall break (23 November): no seminar</li>
+<li>Week 6 (30 November): Reflexivity, positionality and AI in scholarship</li>
+<li>Week 7 (7 December): The future of scholarship and final review workshop</li>
+<li>Final literature review due Tuesday, December 15, 11:59 PM Central</li>
+</ul></div></div></section>
+</div></div>
+
+<div id="chrome">
+  <span id="brand">EPOL 590 · 5</span>
+  <button id="b-prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="b-next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span id="count" aria-live="polite"></span>
+  <button id="b-grid" aria-label="All slides (O)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+  <button id="b-timer" aria-label="Timer (T)"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
+  <button id="b-full" aria-label="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="b-help" aria-label="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg></button>
+</div>
+<div id="overview" aria-label="All slides"><div id="ov-grid"></div></div>
+<div id="timer" role="timer" aria-live="off"><span id="t-read">10:00</span>
+  <button id="t-minus" aria-label="One minute less">−</button><button id="t-plus" aria-label="One minute more">+</button>
+  <button id="t-play" aria-label="Pause or resume">❚❚</button><button id="t-close" aria-label="Close timer">×</button></div>
+<div id="lightbox"><img alt=""></div>
+<div id="help"><div>
+  <div><kbd>→</kbd><kbd>Space</kbd>next &nbsp; <kbd>←</kbd>previous</div>
+  <div><kbd>O</kbd>all slides &nbsp; <kbd>F</kbd>full screen</div>
+  <div><kbd>T</kbd>timer &nbsp; <kbd>B</kbd>black screen</div>
+  <div><kbd>Home</kbd><kbd>End</kbd>first and last</div>
+  <div><kbd>Esc</kbd>close</div></div></div>
+<div id="blank"></div>
+
 <script>
 (() => {
-  const stage = document.getElementById('stage'), slides = [...stage.querySelectorAll(':scope > section')];
-  const steps = slides.map(s => Math.max(0, ...[...s.querySelectorAll('[data-build-in]')].map(e => +(e.dataset.buildIn.match(/order (\d+)/) || [0, 0])[1])));
-  slides.forEach(s => s.querySelectorAll('[data-build-in]').forEach(e => e.classList.add(e.dataset.buildIn.split(' ')[0])));
-  let cur = 0, step = 0;
-  function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
-  function paint(dir) {
-    slides.forEach((s, i) => {
-      const on = i === cur;
-      s.classList.toggle('on', on);
-      s.setAttribute('aria-hidden', on ? 'false' : 'true');
-      s.querySelectorAll('[data-build-in]').forEach(e => e.classList.toggle('hold', on ? +(e.dataset.buildIn.match(/order (\d+)/) || [0, 0])[1] > step : true));
-    });
-    document.getElementById('count').textContent = (cur + 1) + ' / ' + slides.length;
-    document.getElementById('bar').style.width = ((cur + (steps[cur] ? step / (steps[cur] + 1) : 0)) / (slides.length - 1 || 1) * 100) + '%';
-    try { history.replaceState(null, '', '#' + slides[cur].id); } catch (e) {}
-  }
-  function go(i, s, dir) { cur = Math.max(0, Math.min(slides.length - 1, i)); step = s; paint(dir); }
-  function next() { if (step < steps[cur]) { step++; paint(1); } else if (cur < slides.length - 1) go(cur + 1, 0, 1); }
-  function prev() { if (step > 0) { step--; paint(-1); } else if (cur > 0) go(cur - 1, steps[cur - 1], -1); }
-  addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key;
-    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
-    else if (k === 'Home') go(0, 0, -1); else if (k === 'End') go(slides.length - 1, steps[slides.length - 1], 1);
-    else if (k === 'f' || k === 'F') toggleFs();
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const stage = $('#stage'), slides = $$('#stage > .slide'), N = slides.length;
+let cur = 0;
+
+/* scale the 1600x900 stage to the window */
+function scale() {
+  const k = Math.min(innerWidth / 1600, innerHeight / 900);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener('resize', scale); scale();
+
+/* shrink text on dense slides until it fits */
+function fit() {
+  slides.forEach(s => {
+    const b = $('[data-fit]', s); if (!b) return;
+    let fs = 1.32; b.style.setProperty('--fs', fs);
+    const over = () => b.scrollHeight > b.clientHeight + 2 || b.scrollWidth > b.clientWidth + 2;
+    while (over() && fs > .5) { fs -= .025; b.style.setProperty('--fs', fs.toFixed(3)); }
   });
-  function toggleFs() { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }
-  stage.addEventListener('click', e => { if (e.target.closest('a')) return; (e.clientX < innerWidth / 3 ? prev : next)(); });
-  let tx = null; addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
-  addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) (dx < 0 ? next : prev)(); tx = null; });
-  document.getElementById('next').onclick = e => { e.stopPropagation(); next(); };
-  document.getElementById('prev').onclick = e => { e.stopPropagation(); prev(); };
-  document.getElementById('fs').onclick = e => { e.stopPropagation(); toggleFs(); };
-  let idle; const wake = () => { document.getElementById('nav').classList.remove('idle'); document.getElementById('help').classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { document.getElementById('nav').classList.add('idle'); document.getElementById('help').classList.add('idle'); }, 2500); };
-  addEventListener('mousemove', wake); addEventListener('keydown', wake); wake();
-  addEventListener('resize', fit); fit();
-  addEventListener('hashchange', () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0 && i !== cur) go(i, 0, i > cur ? 1 : -1); });
-  const start = slides.findIndex(s => '#' + s.id === location.hash);
-  go(start < 0 ? 0 : start, 0, 1);
+}
+
+/* navigation */
+function go(i, dir) {
+  i = Math.max(0, Math.min(N - 1, i));
+  const prev = slides[cur];
+  if (i !== cur) { prev.classList.remove('on'); prev.classList.toggle('back', i > cur); }
+  cur = i;
+  const s = slides[cur];
+  s.classList.remove('back');
+  // restart entrance animations
+  s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
+  $('#count').textContent = `${cur + 1} / ${N}`;
+  $('#progress i').style.width = `${((cur + 1) / N) * 100}%`;
+  try { history.replaceState(null, '', '#' + s.id); } catch (e) {}
+  document.title = (s.dataset.title || '590 Lecture 5') + ' · 590 Lecture 5';
+  s.dispatchEvent(new CustomEvent('enter'));
+}
+const next = () => go(cur + 1), prev = () => go(cur - 1);
+$('#b-next').onclick = next; $('#b-prev').onclick = prev;
+$('#progress').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); go(Math.floor((e.clientX - r.left) / r.width * N)); };
+
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if ($('#lightbox').classList.contains('open') || $('#help').classList.contains('open')) { if (k === 'Escape' || k === '?') closeAll(); return; }
+  if ($('#overview').classList.contains('open')) { if (k === 'Escape' || k === 'o' || k === 'O') toggleOverview(false); return; }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
+  else if (k === 'o' || k === 'O') toggleOverview(true);
+  else if (k === 'f' || k === 'F') full();
+  else if (k === 't' || k === 'T') timer.toggle();
+  else if (k === 'b' || k === 'B' || k === '.') $('#blank').classList.toggle('on');
+  else if (k === '?') $('#help').classList.add('open');
+  else if (k === 'Escape') { $('#blank').classList.remove('on'); }
+});
+function closeAll() { $('#lightbox').classList.remove('open'); $('#help').classList.remove('open'); }
+$('#lightbox').onclick = closeAll; $('#help').onclick = closeAll; $('#blank').onclick = () => $('#blank').classList.remove('on');
+$('#b-help').onclick = () => $('#help').classList.add('open');
+
+/* click the slide to advance (not on links, buttons, inputs or widgets) */
+stage.addEventListener('click', e => {
+  if (e.target.closest('a,button,input,label,[data-widget],[data-zoom],.tl-card,.rep-card')) return;
+  const r = stage.getBoundingClientRect();
+  (e.clientX - r.left < r.width * .25) ? prev() : next();
+});
+
+/* swipe */
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) (dx < 0 ? next() : prev()); tx = null; });
+
+/* full screen and idle chrome */
+function full() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+$('#b-full').onclick = full;
+let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2600); };
+addEventListener('mousemove', wake); wake();
+
+/* zoom images */
+stage.addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]'); if (!z) return;
+  e.preventDefault(); e.stopPropagation();
+  const img = z.tagName === 'IMG' ? z : $('img', z);
+  if (img) { $('#lightbox img').src = img.src; $('#lightbox img').alt = img.alt; $('#lightbox').classList.add('open'); }
+}, true);
+
+/* overview grid */
+let built = false;
+function toggleOverview(on) {
+  const ov = $('#overview');
+  if (on && !built) {
+    slides.forEach((s, i) => {
+      const t = document.createElement('div'); t.className = 'thumb'; t.tabIndex = 0;
+      const m = document.createElement('div'); m.className = 'mini';
+      const c = s.cloneNode(true); c.removeAttribute('id'); c.classList.add('on'); m.appendChild(c); t.appendChild(m);
+      const b = document.createElement('b'); b.textContent = i + 1; t.appendChild(b);
+      t.onclick = () => { toggleOverview(false); go(i); };
+      t.onkeydown = e => { if (e.key === 'Enter') t.onclick(); };
+      $('#ov-grid').appendChild(t);
+    });
+    built = true;
+  }
+  if (on) {
+    ov.classList.add('open');
+    requestAnimationFrame(() => $$('.thumb').forEach((t, i) => {
+      $('.mini', t).style.transform = `scale(${t.clientWidth / 1600})`; t.classList.toggle('cur', i === cur);
+      if (i === cur) t.scrollIntoView({ block: 'center' });
+    }));
+  } else ov.classList.remove('open');
+}
+$('#b-grid').onclick = () => toggleOverview(true);
+$('#overview').addEventListener('click', e => { if (e.target.id === 'overview') toggleOverview(false); });
+
+/* timer pill */
+const timer = (() => {
+  const el = $('#timer'), read = $('#t-read'); let left = 600, run = false, last = 0, raf;
+  const show = () => { const m = Math.floor(Math.max(0, left) / 60), s = Math.floor(Math.max(0, left) % 60); read.textContent = `${m}:${String(s).padStart(2, '0')}`; el.classList.toggle('done', left <= 0); $('#t-play').textContent = run ? '❚❚' : '▶'; };
+  const tick = t => { if (!run) return; if (last) left -= (t - last) / 1000; last = t; if (left <= 0) { left = 0; run = false; } show(); raf = requestAnimationFrame(tick); };
+  const start = () => { run = true; last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); show(); };
+  $('#t-play').onclick = () => run ? (run = false, show()) : start();
+  $('#t-plus').onclick = () => { left += 60; show(); };
+  $('#t-minus').onclick = () => { left = Math.max(0, left - 60); show(); };
+  $('#t-close').onclick = () => { run = false; el.classList.remove('show'); };
+  return { toggle() { if (el.classList.contains('show')) { run = false; el.classList.remove('show'); } else { left = 600; el.classList.add('show'); start(); } } };
+})();
+$('#b-timer').onclick = () => timer.toggle();
+$$('[data-timer]').forEach(b => b.onclick = () => timer.toggle());
+
+/* break clock */
+$$('[data-widget=breakclock]').forEach(w => {
+  const b = $('button', w); let left = 600, run = false, last = 0;
+  const show = () => { const m = Math.floor(left / 60), s = Math.floor(left % 60); b.textContent = `${m}:${String(s).padStart(2, '0')}`; b.classList.toggle('running', run); b.classList.toggle('done', left <= 0); };
+  const tick = t => { if (!run) return; if (last) left = Math.max(0, left - (t - last) / 1000); last = t; if (left <= 0) run = false; show(); requestAnimationFrame(tick); };
+  b.onclick = () => { if (left <= 0) { left = 600; run = false; show(); return; } run = !run; last = 0; show(); if (run) requestAnimationFrame(tick); };
+  b.ondblclick = () => { left = 600; run = false; show(); };
+});
+
+/* timeline: hover a card to light its year */
+$$('.timeline').forEach(tl => {
+  const items = $$('.tl-item', tl);
+  items.forEach((it, i) => {
+    $('.tl-dot', it).style.animationDelay = (.25 + i * .06) + 's';
+    $('.tl-card', it).style.animationDelay = (.05 + i * .04) + 's';
+    it.onmouseenter = () => it.classList.add('hot'); it.onmouseleave = () => it.classList.remove('hot');
+    it.tabIndex = 0; it.onfocus = it.onmouseenter; it.onblur = it.onmouseleave;
+  });
+  tl.dataset.end = '';
+});
+
+/* repertoire: swap in any scholar */
+$$('[data-widget=repertoire]').forEach(w => {
+  const cards = $$('.rep-t', w), orig = cards.map(c => c.innerHTML);
+  const bar = document.createElement('label'); bar.className = 'rep-swap';
+  bar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><input type="text" aria-label="Swap in another scholar and year" placeholder="Spivak (1988)">';
+  w.prepend(bar);
+  const inp = $('input', bar);
+  inp.addEventListener('input', () => {
+    const v = inp.value.trim(), m = v.match(/^(.+?)[\s,(]+(\d{4}[a-z]?)\)?$/);
+    const name = (m ? m[1] : v).trim(), year = m ? m[2] : null;
+    cards.forEach((c, i) => {
+      if (!name) { c.innerHTML = orig[i]; return; }
+      let h = orig[i].replace(/Spivak/g, `<mark class="swap">${name.replace(/[<&]/g, '')}</mark>`);
+      if (year) h = h.replace(/1988/g, `<mark class="swap">${year}</mark>`);
+      c.innerHTML = h;
+    });
+  });
+});
+
+/* 3D field: rotate by dragging; place yourself with the three sliders */
+$$('[data-widget=field3d]').forEach(box => {
+  const cv = $('canvas', box), ctx = cv.getContext('2d');
+  const AX = [['finance', '#8e1f1a'], ['education', '#1f3a5f'], ['social networks', '#b98a2e']];
+  const sl = document.createElement('div'); sl.className = 'f3-sliders';
+  sl.innerHTML = AX.map((a, i) => `<label title="${a[0]}"><i style="background:${a[1]}"></i><input type="range" min="0" max="100" value="${[62, 74, 38][i]}" aria-label="Your position: ${a[0]}"></label>`).join('');
+  box.appendChild(sl);
+  const ins = $$('input', sl);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pts = Array.from({ length: 320 }, () => { const a = rnd(), b = rnd(), c = rnd(); return [Math.pow(a, 1.4), Math.pow(b, 1.1), (a + b) / 2 * .6 + c * .4]; });
+  let yaw = -.75, pitch = .42, drag = null, auto = true, W = 0, H = 0, dpr = 1;
+  const size = () => { const r = box.getBoundingClientRect(); dpr = devicePixelRatio || 1; W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  const proj = ([x, y, z]) => {
+    x -= .5; y -= .5; z -= .5;
+    const cx = Math.cos(yaw), sx = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    let X = x * cx - z * sx, Z = x * sx + z * cx, Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+    const f = 2.6 / (2.6 + Z), s = Math.min(W, H) * .62;
+    return [W / 2 + X * s * f, H * .46 - Y * s * f, f, Z];
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    // cube floor grid
+    ctx.strokeStyle = 'rgba(133,122,110,.22)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const t = i / 4; [[[t, 0, 0], [t, 0, 1]], [[0, 0, t], [1, 0, t]]].forEach(([a, b]) => { const p = proj(a), q = proj(b); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }); }
+    // axes
+    const o = proj([0, 0, 0]);
+    [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((e, i) => {
+      const p = proj(e); ctx.strokeStyle = AX[i][1]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+      const l = proj(e.map(v => v * 1.12)); ctx.fillStyle = AX[i][1]; ctx.font = '600 17px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText(AX[i][0], l[0], l[1]);
+    });
+    // points, far to near
+    const me = ins.map(i => i.value / 100); const all = pts.map(p => [p, proj(p)]); all.sort((a, b) => b[1][3] - a[1][3]);
+    all.forEach(([, q]) => { ctx.fillStyle = `rgba(31,27,23,${.18 + .4 * (q[2] - .7)})`; ctx.beginPath(); ctx.arc(q[0], q[1], 2.4 * q[2], 0, 7); ctx.fill(); });
+    // you, with drop lines
+    const y = proj([me[0], me[2], me[1]]), fl = proj([me[0], 0, me[1]]);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(142,31,26,.6)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(y[0], y[1]); ctx.lineTo(fl[0], fl[1]); ctx.stroke();
+    const fx = proj([me[0], 0, 0]), fz = proj([0, 0, me[1]]);
+    ctx.beginPath(); ctx.moveTo(fl[0], fl[1]); ctx.lineTo(fx[0], fx[1]); ctx.moveTo(fl[0], fl[1]); ctx.lineTo(fz[0], fz[1]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#8e1f1a'; ctx.beginPath(); ctx.arc(y[0], y[1], 9 * y[2], 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(142,31,26,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(y[0], y[1], 16 * y[2] + 4 * Math.sin(performance.now() / 400), 0, 7); ctx.stroke();
+  };
+  ins.forEach(i => i.addEventListener('input', () => { auto = false; }));
+  box.addEventListener('pointerdown', e => { if (e.target.tagName === 'INPUT') return; drag = [e.clientX, e.clientY, yaw, pitch]; auto = false; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', e => { if (!drag) return; yaw = drag[2] + (e.clientX - drag[0]) * .008; pitch = Math.max(-.2, Math.min(1.3, drag[3] + (e.clientY - drag[1]) * .006)); });
+  box.addEventListener('pointerup', () => drag = null);
+  const loop = () => { if (box.closest('.slide.on')) { if (!W) size(); if (auto) yaw += .0025; draw(); } requestAnimationFrame(loop); };
+  addEventListener('resize', () => { W = 0; }); loop();
+});
+
+/* start */
+const start = slides.findIndex(s => '#' + s.id === location.hash);
+document.fonts?.ready.then(fit); setTimeout(fit, 400); fit();
+go(start >= 0 ? start : 0);
+addEventListener('hashchange', () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
 })();
 </script>
-</body></html>
+</body>
+</html>
